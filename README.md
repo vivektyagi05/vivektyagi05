@@ -372,13 +372,15 @@ CTFs changed how I read my own code: JWT handling, role checks and input validat
   <img src="https://streak-stats.demolab.com/?user=vivektyagi05&theme=tokyonight&hide_border=true" alt="GitHub streak" />
 </p>
 
-<p align="center">
-  <img src="https://github-readme-activity-graph.vercel.app/graph?username=vivektyagi05&theme=tokyo-night&hide_border=true&area=true" width="100%" alt="Contribution activity graph" />
-</p>
+### 🏆 Teddy's trophy shelf
 
 <p align="center">
-  <img src="https://github-profile-trophy.vercel.app/?username=vivektyagi05&theme=onedark&no-frame=true&no-bg=true&row=1&column=7" alt="GitHub trophies" />
+  <img src="https://img.shields.io/badge/CTF-IIT%20Jodhpur-f59e0b?style=for-the-badge&logo=hackthebox&logoColor=white" alt="CTF at IIT Jodhpur" />
+  <img src="https://img.shields.io/badge/CTF-IIT%20(BHU)%20CodeFest'26-ef4444?style=for-the-badge&logo=hackthebox&logoColor=white" alt="CTF at IIT BHU CodeFest 26" />
+  <img src="https://img.shields.io/badge/CodeAlpha-Java%20Internship%20(Feb%202026)-22c55e?style=for-the-badge&logo=openjdk&logoColor=white" alt="CodeAlpha Java Virtual Internship" />
 </p>
+
+<p align="center"><sub>Real GitHub achievements (Pull Shark, Quickdraw, YOLO, ...) appear on my <a href="https://github.com/vivektyagi05?tab=achievements">profile's Achievements tab</a> as I earn them 🦈</sub></p>
 
 <a id="logbook"></a>
 ## 📓 Teddy's logbook *(updates itself every day 🤖)*
