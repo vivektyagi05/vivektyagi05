@@ -364,11 +364,6 @@ CTFs changed how I read my own code: JWT handling, role checks and input validat
 </p>
 
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=vivektyagi05&show_icons=true&theme=tokyonight&hide_border=true&count_private=true" height="170" alt="GitHub stats" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=vivektyagi05&layout=compact&theme=tokyonight&hide_border=true&langs_count=8" height="170" alt="Most used languages" />
-</p>
-
-<p align="center">
   <img src="https://streak-stats.demolab.com/?user=vivektyagi05&theme=tokyonight&hide_border=true" alt="GitHub streak" />
 </p>
 
