@@ -390,7 +390,7 @@ CTFs changed how I read my own code: JWT handling, role checks and input validat
 <!-- LOGBOOK:START -->
 | 🧸 Repo | 📝 What it is | 🛠 Language | 🕒 Last touched |
 |---|---|---|---|
-| [**Btech_ICP_3SA_IB_PS06**](https://github.com/vivektyagi05/Btech_ICP_3SA_IB_PS06) | PulseJam is a real-time collaborative music listening platform featuring synchronized playback, shared queues, listener reactions, and room-based listening experiences powered by WebSockets and Socket.IO. | JavaScript | 03 Dec 2026 |
+| [**Btech_ICP_3SA_IB_PS06**](https://github.com/vivektyagi05/Btech_ICP_3SA_IB_PS06) | PulseJam is a real-time collaborative music listening platform featuring synchronized playback, shared queues, listener reactions, and room-based listening experiences powered by WebSockets and Socket.IO. | JavaScript | 06 Dec 2026 |
 | [**LEET_CODE_QUESTIONS**](https://github.com/vivektyagi05/LEET_CODE_QUESTIONS) | Best Question in Java. | Java | 29 Nov 2026 |
 | [**CrowdSense**](https://github.com/vivektyagi05/CrowdSense) | CrowdSense is a transit analytics platform for GTFS data ingestion, geospatial processing, crowd monitoring, route analysis, and public transport insights. | Python | 21 Nov 2026 |
 | [**MediCore-HMS**](https://github.com/vivektyagi05/MediCore-HMS) | Modular Hospital Management System built with React, Express, MongoDB, and JWT. Designed with role-based access control, scalable architecture, and healthcare workflow management. | JavaScript | 13 Nov 2026 |
