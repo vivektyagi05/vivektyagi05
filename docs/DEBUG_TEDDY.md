@@ -34,6 +34,11 @@ Teddy is a rubber duck with better fur. This is the routine I follow *before* I 
 
 ## After the fix
 
+Run `python -m teddy lesson`. It asks for the bug, the root cause and the lesson, saves them, and the README
+shows the newest three automatically. That tiny habit is what turns bugs into a visible learning record.
+
+The format Teddy expects:
+
 ```text
 Bug:        <one line>
 Root cause: <one line>

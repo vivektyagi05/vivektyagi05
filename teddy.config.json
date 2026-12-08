@@ -1,0 +1,17 @@
+{
+  "user": "vivektyagi05",
+  "leetcode": "vivek_tyagi007",
+  "profile_repo": "vivektyagi05",
+  "recent_repos": 5,
+  "demos": [
+    {"name": "AI News Intelligence", "repo": "AI-News-Intelligence-Platform", "url": "https://ai-news-intelligence-platform-ur8l.vercel.app/"},
+    {"name": "AI Generator", "repo": "Ai_Generator", "url": "https://ai-generator-k573.onrender.com/home/"},
+    {"name": "DocChecker AI", "repo": "DocChecker-AI", "url": "https://docchecker-ai.onrender.com/"},
+    {"name": "Frontend Theme Lab", "repo": "frontend-theme-lab", "url": "https://frontend-theme-lab.vercel.app"},
+    {"name": "Code in Action", "repo": "code-in-action", "url": "https://code-in-action.vercel.app/"},
+    {"name": "WeatherNow", "repo": "WeatherNow", "url": "https://weather-checker-six-teal.vercel.app"},
+    {"name": "Python Calculator", "repo": "modern-python-calculator", "url": "https://modern-python-calculator.vercel.app"}
+  ],
+  "patrol": {"timeout": 45, "attempts": 2, "retry_wait": 4, "slow_ms": 8000, "down_after": 2},
+  "mood": {"excited_pushes_7d": 5, "sleepy_days": 7}
+}
