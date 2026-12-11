@@ -1,47 +1,43 @@
-# 🔎 How to make this profile easier to find
+# Getting found: checklist
 
-> **Honest note:** nobody can guarantee a #1 rank on Google or GitHub search. What you *can* do is remove every
-> reason for a search engine or a recruiter to skip you. This is the checklist, in order of impact.
+Nobody can guarantee a top rank. These steps remove every reason for a recruiter or search engine to skip the profile.
 
-## 1. GitHub profile settings (5 minutes)
+## 1. Profile settings
 
-- **Name:** `Vivek Kumar` (the same spelling everywhere: GitHub, LinkedIn, LeetCode, résumé).
-- **Bio (160 chars):** include the words people search for, for example
-  `Backend & Full-Stack Developer | Java, Spring Boot, Node.js, React, MongoDB | B.Tech CSE | India`
-- **Location, website, LinkedIn:** fill all of them. Complete profiles rank and convert better.
-- **Pin 6 repos:** MediCore-HMS, SmartAttend-AI, PulseJam (`Btech_ICP_3SA_IB_PS06`), NovaAI, CrowdSense, AI-News-Intelligence-Platform.
-- **Profile README** is the repo named exactly like your username (this repo). Keep it **public**.
+- **Name:** Vivek Kumar (same spelling on GitHub, LinkedIn, LeetCode, resume).
+- **Bio (under 160 characters):**
+  `Software Engineer | Java, Python, DSA | React, Node.js, MongoDB | B.Tech CSE | Open to internships`
+- Fill in **location, website and LinkedIn**.
+- **Pin these 6 repositories** (swap out the CRM): MediCore-HMS, AI-News-Intelligence-Platform, Ai_Generator, SmartAttend-AI, Btech_ICP_3SA_IB_PS06 (PulseJam), CrowdSense.
 
-## 2. Repo social preview (high impact when links are shared)
+## 2. Repository hygiene (biggest quick win)
 
-1. Open this repo → **Settings → General → Social preview → Upload an image**.
-2. Upload `assets/social-preview.png` (1280×640, already generated).
+| Do this | Why |
+|---|---|
+| **Delete the `HiradEmami` fork** (Repositories tab) | It is a copy of someone else's profile repo and weakens an original profile |
+| **Rename `Btech_ICP_3SA_IB_PS06` to `PulseJam`** (Settings, General). Old links redirect. | The name is the first thing people read |
+| **Set MediCore-HMS website** to `https://medi-core-hms-delta.vercel.app/` (gear next to About) | It currently points to its own repo, so GitHub shows no live demo |
+| **Archive or make private:** `JAVA`, `Basic_Java_Script`, `C-programming`, `Create_emoji-s-` | Empty or unexplained repos lower the first impression |
+| **Fix descriptions and add 3+ topics** where `docs/REPO_HEALTH.md` says "needs love" | Topics power GitHub search |
 
-## 3. Make every repo findable
+If you rename PulseJam, update `repo` in `teddy.config.json` and the links in `README.md` and `docs/PROJECTS.md`.
 
-The engine writes `docs/REPO_HEALTH.md` on each run. A repo is healthy when it has:
+## 3. Social preview
 
-- a **one-line description** (what it does, with the main technologies),
-- **3 to 8 topics** (for example `spring-boot`, `react`, `mongodb`, `jwt`, `rest-api`, `real-time`),
-- a **website link** if it is deployed.
+Repo Settings, General, Social preview, upload `assets/social-preview.png` (1280x640).
 
-Topics are what GitHub search and Explore use. Fix the repos marked 🔧 in that file first.
+## 4. Show proof, not claims
 
-## 4. Words that matter in the README
+- Deploy **SmartAttend AI** and **PulseJam** on free hosting, add the link to the repo's website field and to `demos` in `teddy.config.json`. A live link doubles the value of a project card.
+- Keep a README in every pinned repo: problem, screenshot, stack, how to run.
 
-The first paragraph of this README already contains the phrases people actually search:
-*backend developer*, *full-stack developer*, *Java*, *Spring Boot*, *Node.js*, *React*, *MongoDB*, *India*.
-Keep them in the first lines when you edit.
+## 5. Signals that cannot be faked
 
-## 5. Signals that cannot be faked (and are worth more than any trick)
+- Regular small pushes beat rare big ones.
+- Share your best project on LinkedIn with a 3-line story and the live link.
+- One merged pull request to an open-source project you use is worth more than ten toy repos.
+- Same identity everywhere: GitHub, LinkedIn, LeetCode and resume all link to each other.
 
-- **Activity:** the Teddy mood and the heat map reward steady commits. Small daily pushes beat one big weekly push.
-- **Working live demos:** the patrol board proves they work. Fix anything marked DOWN quickly.
-- **Real stars:** share your best project on LinkedIn with a 3-line story and the live link. Do not buy or swap stars.
-- **Open source:** one merged pull request to a project you use is worth more than ten new toy repos.
-- **Same identity everywhere:** add your GitHub link to LinkedIn, LeetCode and your résumé; link your portfolio back to GitHub.
+## 6. Check monthly
 
-## 6. Check yourself monthly
-
-Search Google for `"Vivek Kumar" backend developer github` and `vivektyagi05` in a private window,
-and look at what appears first. Fix whatever looks weak.
+Search `"Vivek Kumar" software engineer github` and `vivektyagi05` in a private window and see what appears first.

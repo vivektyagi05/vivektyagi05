@@ -2,16 +2,57 @@
   "user": "vivektyagi05",
   "leetcode": "vivek_tyagi007",
   "profile_repo": "vivektyagi05",
-  "recent_repos": 5,
+  "aliases": {
+    "Btech_ICP_3SA_IB_PS06": "PulseJam",
+    "Ai-academia-CRM": "AI Academia CRM",
+    "Ai_Generator": "AI Generator",
+    "AI-News-Intelligence-Platform": "AI News Intelligence",
+    "MediCore-HMS": "MediCore HMS",
+    "SmartAttend-AI": "SmartAttend AI",
+    "LEET_CODE_QUESTIONS": "DSA in Java"
+  },
+  "projects": [
+    {"key": "medicore", "name": "MediCore HMS", "repo": "MediCore-HMS", "accent": "#7dd3fc",
+     "tagline": "Hospital management with role-based access for patients, doctors and appointments.",
+     "proves": "Access control and multi-module backend design",
+     "tech": ["React", "Express", "MongoDB", "JWT"],
+     "live": "https://medi-core-hms-delta.vercel.app/"},
+    {"key": "ainews", "name": "AI News Intelligence", "repo": "AI-News-Intelligence-Platform", "accent": "#f9a8d4",
+     "tagline": "Collects, analyses and visualises AI news with automated pipelines.",
+     "proves": "Automation pipeline, deployed end to end",
+     "tech": ["n8n", "Node.js", "React", "TypeScript"],
+     "live": "https://ai-news-intelligence-platform-ur8l.vercel.app/"},
+    {"key": "aigen", "name": "AI Generator", "repo": "Ai_Generator", "accent": "#5eead4",
+     "tagline": "Django app on Groq with OTP login, secure auth and chat history.",
+     "proves": "Authentication flows and LLM integration",
+     "tech": ["Python", "Django", "Groq", "REST"],
+     "live": "https://ai-generator-k573.onrender.com/home/"},
+    {"key": "smartattend", "name": "SmartAttend AI", "repo": "SmartAttend-AI", "accent": "#86efac",
+     "tagline": "Attendance platform with a separate face-recognition service.",
+     "proves": "Service separation with Docker",
+     "tech": ["React", "Node.js", "MongoDB", "Docker"], "live": ""},
+    {"key": "pulsejam", "name": "PulseJam", "repo": "Btech_ICP_3SA_IB_PS06", "accent": "#c4b5fd",
+     "tagline": "Real-time listening rooms with synchronized playback and shared queues.",
+     "proves": "Real-time state sync over WebSockets",
+     "tech": ["React", "Node.js", "Socket.IO"], "live": ""},
+    {"key": "crowdsense", "name": "CrowdSense", "repo": "CrowdSense", "accent": "#fdba74", "badge": "Hackathon · team of 3",
+     "tagline": "Transit analytics: GTFS ingestion, geospatial processing and crowd-aware routes.",
+     "proves": "Data pipelines and geospatial processing",
+     "tech": ["Python", "FastAPI", "React", "GTFS"], "live": ""}
+  ],
+  "stack": {
+    "Languages": ["Java", "Python", "JavaScript", "TypeScript", "C", "SQL"],
+    "Backend & data": ["Node.js", "Express", "Django", "FastAPI", "Flask", "MongoDB", "MySQL", "JWT", "REST", "Socket.IO"],
+    "Frontend & tools": ["React", "Vite", "Tailwind", "Docker", "Git", "Postman", "n8n"],
+    "Learning next": ["Spring Boot", "System design", "Testing"]
+  },
   "demos": [
+    {"name": "MediCore HMS", "repo": "MediCore-HMS", "url": "https://medi-core-hms-delta.vercel.app/"},
     {"name": "AI News Intelligence", "repo": "AI-News-Intelligence-Platform", "url": "https://ai-news-intelligence-platform-ur8l.vercel.app/"},
     {"name": "AI Generator", "repo": "Ai_Generator", "url": "https://ai-generator-k573.onrender.com/home/"},
-    {"name": "DocChecker AI", "repo": "DocChecker-AI", "url": "https://docchecker-ai.onrender.com/"},
-    {"name": "Frontend Theme Lab", "repo": "frontend-theme-lab", "url": "https://frontend-theme-lab.vercel.app"},
-    {"name": "Code in Action", "repo": "code-in-action", "url": "https://code-in-action.vercel.app/"},
-    {"name": "WeatherNow", "repo": "WeatherNow", "url": "https://weather-checker-six-teal.vercel.app"},
-    {"name": "Python Calculator", "repo": "modern-python-calculator", "url": "https://modern-python-calculator.vercel.app"}
+    {"name": "DocChecker AI", "repo": "DocChecker-AI", "url": "https://docchecker-ai.onrender.com/"}
   ],
-  "patrol": {"timeout": 45, "attempts": 2, "retry_wait": 4, "slow_ms": 8000, "down_after": 2},
-  "mood": {"excited_pushes_7d": 5, "sleepy_days": 7}
+  "recent_repos": 5,
+  "patrol": {"timeout": 45, "attempts": 2, "retry_wait": 4, "down_after": 2, "show_for_days": 7},
+  "mood": {"excited_pushes_7d": 5, "building_hours": 48, "night_from": 22, "night_until": 5}
 }

@@ -1,76 +1,87 @@
-# 🧸 The Teddy system: why it exists and how it works
+# The Teddy system
 
-Teddy began as a joke (a rubber duck, but fluffier). He became a real system because every job below
-solves a problem I actually hit. If a feature does not solve a real problem, it is not here.
+Teddy began as a rubber-duck debugging buddy. He became a small system because each job below solves a real problem.
+If a feature does not solve a problem, it is not here.
 
-## The four jobs
+## Jobs
 
-| Job | Real problem | Mechanism | Safe failure |
-|---|---|---|---|
-| 🩺 **Watcher** | Free-tier demos (Render, Vercel) sleep or break, and visitors click dead links | `teddy/patrol.py` opens every URL in `teddy.config.json`, retries once, classifies `up / waking / down` | One bad moment never raises an alarm: **down** needs 2 failed patrols in a row |
-| 📊 **Mirror** | Third-party stat widgets die (the earlier version showed `402` errors) | `teddy/github.py` reads the GitHub API, `teddy/svg.py` draws SVG cards inside this repo | Any failed API call keeps the last good value from `data/state.json` |
-| 🧠 **Memory** | I fix a bug and forget what it taught me | `python -m teddy lesson` stores 4 short answers in `data/lessons.json`, the README block renders them | The section stays **hidden** until the first lesson exists |
-| 📖 **Host** | A profile is one-way | A GitHub issue form is sanitised by `teddy/guestbook.py` and rendered into the README | Replies and closing happen only **after** the commit is pushed, so no entry is lost |
+| Job | Problem | Mechanism |
+|---|---|---|
+| **Watcher** | Free-tier demos sleep or break, and visitors click dead links | `teddy/patrol.py` opens every URL in `teddy.config.json` every 6 hours and remembers when each last answered correctly |
+| **Mirror** | Third-party stat widgets die (an earlier version showed `402` errors) | `teddy/github.py` reads the GitHub API, `teddy/svg.py` draws the cards inside this repo |
+| **Curator** | A profile goes stale | Project cards, the project of the week and the stack are generated from `teddy.config.json` |
+| **Memory** | Bugs are fixed and the lessons are forgotten | `python -m teddy lesson` stores a lesson that appears on the profile |
+| **Host** | A profile is one-way | A GitHub issue form is sanitised by `teddy/guestbook.py` and rendered into the README |
 
-## Mood = computed, never typed
+## Teddy is always in a good mood
 
-Priority order in `teddy/mood.py`:
+The public page only ever shows positive, factual states. The first matching rule wins (`teddy/mood.py`):
 
-1. **worried**: any demo with `fails >= 2`
-2. **sleepy**: last push 7 or more days ago
-3. **excited**: 5 or more pushes in the last 7 days
-4. **happy**: otherwise
+| Mood | When |
+|---|---|
+| sleeping | it is night in India (22:00 to 05:00 IST) |
+| buzzing | 5 or more pushes in the last 7 days |
+| building (hard hat) | a push in the last 48 hours |
+| happy | everything else |
 
-Thresholds live in `teddy.config.json`, so the behaviour can be tuned without touching code.
+There is no sad or worried state, and no streak counter. Effort is shown as **monthly output** and totals, which are fair
+to a normal life with busy weeks.
+
+## Problems stay private
+
+- The **public live-apps board** lists only apps that answered correctly within the last 7 days, with a "verified N hours ago" label.
+  An app that is temporarily down is simply not listed. Nothing red, nothing alarming.
+- When an app fails **two checks in a row**, `python -m teddy alerts` fails the Actions run with a warning.
+  GitHub emails the repository owner. That is the only place the problem appears.
+- A slow first load on free hosting counts as working. Any answer from the server (even a login page) counts as alive.
 
 ## Data flow
 
 ```mermaid
 flowchart TB
-  CRON["⏰ Actions schedule (every 6 h)"] --> ENG["python -m teddy build"]
+  CRON["Actions schedule, every 6 h"] --> ENG["python -m teddy build"]
   ENG --> A["github.py: user, repos, events, calendar"]
-  ENG --> B["patrol.py: live demos"]
-  ENG --> C["LeetCode GraphQL (optional)"]
+  ENG --> B["patrol.py: live apps"]
+  ENG --> C["LeetCode (optional)"]
   A --> ST[("data/state.json")]
   B --> ST
   C --> ST
   ST --> R["render_all()"]
+  CFG[("teddy.config.json")] --> R
   L[("data/lessons.json")] --> R
   G[("data/guestbook.json")] --> R
-  R --> SV["assets/live/*.svg"]
-  R --> RD["README.md blocks"]
-  R --> HD["docs/REPO_HEALTH.md"]
-  ISS["📮 Guestbook issue"] --> GBK["guestbook.py: sanitise"] --> G
+  R --> SV["assets/live: cards, stack, widgets"]
+  R --> RD["README blocks"]
+  B -. "2 failed checks" .-> AL["private alert email"]
+  ISS["Guestbook issue"] --> GBK["guestbook.py: sanitise"] --> G
 ```
 
-`render_all()` is a pure function of saved state, so `python -m teddy render` works offline and the unit tests can run it.
+`render_all()` is a pure function of saved state, so `python -m teddy render` works offline and the tests can run it.
 
-## Guestbook security model
+## Guestbook security
 
-Visitors' text is **untrusted input**. The rules:
-
-- The workflow never puts issue text into a shell command; Python fetches it through the API.
-- Text is reduced to letters, digits, combining marks (so Hindi works), emoji and `. , ! ? ' - : ; ( )`.
-- Links, domains, `@mentions`, `#refs`, HTML, markdown and table pipes cannot survive that filter.
-- Name max 30 chars, message max 200, one entry per GitHub user per 24 hours, last 50 entries kept.
-- All of this is covered by unit tests (`tests/test_teddy.py`).
+- Issue text is untrusted. The workflow never puts it into a shell; Python reads it through the API.
+- Text is reduced to letters, digits, combining marks, emoji and `. , ! ? ' - : ; ( )`.
+- Links, domains, mentions, `#refs`, HTML, markdown and table pipes cannot survive that filter.
+- Name max 30 characters, message max 200, one entry per GitHub user per 24 hours, last 50 kept.
+- Replies and closing the issue happen only after the commit is pushed, so no entry is lost.
 
 ## Concurrency
 
-All three writing workflows share one concurrency group (`teddy-writes`), so only one commits at a time.
-A guestbook run scans **all open guestbook issues**, so even if GitHub cancels a queued run, the next run picks up the leftovers.
+All writing workflows share one concurrency group, so only one commits at a time. A guestbook run scans every open
+guestbook issue, so a cancelled run never loses an entry.
 
-## Run it yourself
+## Run it
 
 ```bash
-python -m unittest discover -s tests -v   # 22 tests
+python -m unittest discover -s tests -v   # automated tests
 python -m teddy render                     # redraw from saved data, offline
-python -m teddy patrol                     # check the live demos from your machine
-python -m teddy lesson                     # add a lesson, README block updates
-GITHUB_TOKEN=... python -m teddy build     # full refresh (token enables the contribution heat map)
+python -m teddy patrol                     # check the live apps from your machine
+python -m teddy lesson                     # add a lesson, the README updates
+GITHUB_TOKEN=... python -m teddy build     # full refresh (the token enables contribution data)
 ```
 
-## Adding a new live demo
+## Change what the page shows
 
-Add one object to `demos` in `teddy.config.json`. That is the whole change: the patrol board, the
-mood and the counters pick it up on the next run.
+Edit **`teddy.config.json`** only: `projects` (cards), `demos` (live checks), `stack`, `aliases`, thresholds.
+No code changes needed.

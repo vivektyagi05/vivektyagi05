@@ -1,179 +1,193 @@
-"""Self-hosted live widgets. Everything the README shows is drawn here, so nothing depends on a third-party image service."""
+"""Self-hosted widgets. Everything on the profile is drawn here, so nothing depends on a third-party image service."""
 from __future__ import annotations
-
-from datetime import date
 
 from .art import SANS, FONT, heart, svg, teddy
 from .util import ago, ist_stamp, parse_iso, xml
 
 LANG_COLORS = {
-    "JavaScript": "#f1e05a", "Python": "#3572A5", "Java": "#b07219", "TypeScript": "#3178c6", "HTML": "#e34c26",
+    "JavaScript": "#f1e05a", "Python": "#3572A5", "Java": "#e8964b", "TypeScript": "#3178c6", "HTML": "#e34c26",
     "CSS": "#8b6cc9", "C": "#8a8a8a", "C++": "#f34b7d", "Dart": "#00B4AB", "Jupyter Notebook": "#DA5B0B", "Shell": "#89e051",
 }
 FALLBACK = ["#f9a8d4", "#7dd3fc", "#86efac", "#fde68a", "#c4b5fd", "#fdba74", "#5eead4"]
-HEAT = ["#1e2140", "#5b2a86", "#a23d9e", "#e0559b", "#fbcfe8"]
-STATUS_STYLE = {"up": ("#4ade80", "UP"), "waking": ("#fbbf24", "WAKING"), "down": ("#f87171", "DOWN"), "pending": ("#64748b", "PENDING")}
-CARD = "#0f1226"
-BORDER = "#2a2f55"
+CARD, BORDER, PANEL = "#0f1226", "#2a2f55", "#171b3a"
 
 
 def _card(w, h, inner, defs=""):
-    body = f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="20" fill="{CARD}" stroke="{BORDER}"/>{inner}'
-    return svg(w, h, body, defs)
+    return svg(w, h, f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="20" fill="{CARD}" stroke="{BORDER}"/>{inner}', defs)
 
 
+def _chip_row(chips, x0, y, total_w, h, accent, label_size=10.5):
+    """Equal-width chips. Chips without a value are simply not drawn, so nothing ever reads '-' or 'pending'."""
+    chips = [c for c in chips if c[1] not in (None, "", "-")]
+    if not chips:
+        return ""
+    gap = 10
+    w = (total_w - gap * (len(chips) - 1)) / len(chips)
+    out = ""
+    for i, (label, value) in enumerate(chips):
+        x = x0 + i * (w + gap)
+        base = 17 if h < 60 else 24
+        size = min(base, max(11.0, (w - 28) / (max(len(str(value)), 1) * 0.6)))      # long values shrink to fit the chip
+        out += (f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="12" fill="{PANEL}" stroke="{BORDER}"/>'
+                f'<text x="{x + 14:.1f}" y="{y + 20}" font-family="{FONT}" font-size="{label_size}" letter-spacing="1.2" fill="#8b93b8">{xml(label)}</text>'
+                f'<text x="{x + 14:.1f}" y="{y + h - 14}" font-family="{SANS}" font-size="{size:.1f}" font-weight="800" fill="{accent}">{xml(value)}</text>')
+    return out
+
+
+# ------------------------------------------------------------ Teddy live
+def render_teddy_live(verdict, chips, now):
+    accent, mood = verdict["color"], verdict["mood"]
+    defs = ('<linearGradient id="tl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#171436"/><stop offset="1" stop-color="#2b2461"/></linearGradient>'
+            f'<radialGradient id="gl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{accent}" stop-opacity="0.32"/><stop offset="1" stop-color="{accent}" stop-opacity="0"/></radialGradient>')
+    inner = (f'<rect x="1" y="1" width="998" height="238" rx="20" fill="url(#tl)"/>'
+             f'<circle cx="125" cy="125" r="115" fill="url(#gl)"/>'
+             f'{teddy(125, 78, 0.78, mood=mood, wave=(mood == "excited"))}{heart(215, 56, 0.5, accent, 3.0, 0)}'
+             f'<text x="262" y="48" font-family="{FONT}" font-size="12" letter-spacing="3" fill="{accent}">TEDDY · LIVE</text>'
+             f'<text x="262" y="96" font-family="{SANS}" font-size="40" font-weight="800" fill="#f8fafc">Teddy is <tspan fill="{accent}">{xml(verdict["title"])}</tspan></text>'
+             f'<text x="262" y="132" font-family="{SANS}" font-size="16.5" fill="#cbd5e1">{xml(verdict["reason"])}</text>'
+             f'{_chip_row(chips, 262, 160, 706, 52, accent)}')
+    return svg(1000, 240, inner, defs)
+
+
+# ------------------------------------------------------------ live demos
+def render_patrol(rows, now):
+    """Only demos that Teddy verified working are listed. Anything else is simply not shown."""
+    n = max(len(rows), 1)
+    h = 150 + n * 44
+    inner = (f'<text x="32" y="46" font-family="{SANS}" font-size="22" font-weight="800" fill="#f9a8d4">Live apps</text>'
+             f'<text x="32" y="68" font-family="{SANS}" font-size="13.5" fill="#94a3b8">Opened and verified by Teddy. Free hosting can take about 30 seconds on the first visit.</text>'
+             f'<line x1="32" y1="84" x2="968" y2="84" stroke="{BORDER}"/>')
+    if not rows:
+        inner += f'<text x="32" y="124" font-family="{SANS}" font-size="15" fill="#94a3b8">Teddy verifies the live apps every 6 hours and lists them here.</text>'
+    for i, r in enumerate(rows):
+        y = 118 + i * 44
+        host = r["url"].split("//", 1)[-1].rstrip("/")
+        verified = ago(parse_iso(r["last_ok_at"]), now)
+        inner += (f'<circle cx="46" cy="{y + 4}" r="6" fill="#4ade80"><animate attributeName="opacity" values="1;0.45;1" dur="2.4s" repeatCount="indefinite"/></circle>'
+                  f'<text x="66" y="{y}" font-family="{SANS}" font-size="16" font-weight="700" fill="#e2e8f0">{xml(r["name"])}</text>'
+                  f'<text x="66" y="{y + 17}" font-family="{FONT}" font-size="12" fill="#64748b">{xml(host[:70])}</text>'
+                  f'<rect x="640" y="{y - 14}" width="62" height="26" rx="13" fill="#14532d"/>'
+                  f'<text x="671" y="{y + 4}" text-anchor="middle" font-family="{FONT}" font-size="12.5" font-weight="700" fill="#86efac">LIVE</text>'
+                  f'<text x="724" y="{y + 4}" font-family="{FONT}" font-size="13" fill="#94a3b8">verified {xml(verified)}</text>')
+    inner += f'<text x="32" y="{h - 22}" font-family="{FONT}" font-size="11.5" fill="#64748b">last check {xml(ist_stamp(now))}</text>'
+    return _card(1000, h, inner)
+
+
+# ------------------------------------------------------------ pulse dashboard
 def _lang_color(name, i):
     return LANG_COLORS.get(name, FALLBACK[i % len(FALLBACK)])
 
 
-# ------------------------------------------------------------ Teddy live
-def render_teddy_live(verdict, stats, now):
-    accent = verdict["color"]
-    mood = verdict["mood"]
-    chips = [
-        ("DEMOS UP", stats.get("demos", "pending")),
-        ("PUSHES · 7 DAYS", stats.get("pushes", "-")),
-        ("LAST PUSH", stats.get("last_push", "-")),
-        ("PATROL TIME", stats.get("checked", "-")),
-    ]
-    chip_svg = ""
-    x = 262
-    for i, (label, value) in enumerate(chips):
-        w = 150 if i < 3 else 218
-        chip_svg += (f'<rect x="{x}" y="164" width="{w}" height="46" rx="12" fill="#171b3a" stroke="{BORDER}"/>'
-                     f'<text x="{x + 12}" y="181" font-family="{FONT}" font-size="10.5" letter-spacing="1.2" fill="#8b93b8">{xml(label)}</text>'
-                     f'<text x="{x + 12}" y="201" font-family="{SANS}" font-size="16" font-weight="700" fill="{accent}">{xml(value)}</text>')
-        x += w + 10
-    defs = (f'<linearGradient id="tl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#171436"/><stop offset="1" stop-color="#2b2461"/></linearGradient>'
-            f'<radialGradient id="gl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{accent}" stop-opacity="0.32"/><stop offset="1" stop-color="{accent}" stop-opacity="0"/></radialGradient>')
-    inner = (f'<rect x="1" y="1" width="998" height="238" rx="20" fill="url(#tl)"/>'
-             f'<circle cx="125" cy="125" r="115" fill="url(#gl)"/>'
-             f'{teddy(125, 74, 0.78, mood=mood, wave=(mood == "excited"))}'
-             f'{heart(215, 56, 0.5, accent, 3.0, 0)}'
-             f'<text x="262" y="48" font-family="{FONT}" font-size="12" letter-spacing="3" fill="{accent}">TEDDY · LIVE MOOD</text>'
-             f'<text x="262" y="96" font-family="{SANS}" font-size="40" font-weight="800" fill="#f8fafc">Teddy is <tspan fill="{accent}">{xml(verdict["title"])}</tspan></text>'
-             f'<text x="262" y="132" font-family="{SANS}" font-size="16.5" fill="#cbd5e1">{xml(verdict["reason"])}</text>{chip_svg}')
-    return svg(1000, 240, inner, defs)
-
-
-# ------------------------------------------------------------ patrol board
-def render_patrol(results, now):
-    rows = results or []
-    h = 156 + max(len(rows), 1) * 40
-    inner = (f'<text x="32" y="46" font-family="{SANS}" font-size="22" font-weight="800" fill="#f9a8d4">Live demo patrol</text>'
-             f'<text x="32" y="68" font-family="{SANS}" font-size="13.5" fill="#94a3b8">Teddy opens each deployed project, retries once, and only sounds the alarm after two failed patrols in a row.</text>'
-             f'<line x1="32" y1="84" x2="968" y2="84" stroke="{BORDER}"/>'
-             f'<text x="64" y="104" font-family="{FONT}" font-size="11" letter-spacing="1.5" fill="#64748b">PROJECT</text>'
-             f'<text x="560" y="104" font-family="{FONT}" font-size="11" letter-spacing="1.5" fill="#64748b">STATUS</text>'
-             f'<text x="700" y="104" font-family="{FONT}" font-size="11" letter-spacing="1.5" fill="#64748b">HTTP</text>'
-             f'<text x="790" y="104" font-family="{FONT}" font-size="11" letter-spacing="1.5" fill="#64748b">RESPONSE</text>')
-    if not rows:
-        inner += f'<text x="64" y="146" font-family="{SANS}" font-size="15" fill="#94a3b8">Waiting for Teddy\'s first patrol (it runs every 6 hours).</text>'
-    for i, r in enumerate(rows):
-        y = 132 + i * 40
-        color, label = STATUS_STYLE.get(r["status"], STATUS_STYLE["pending"])
-        host = r["url"].split("//", 1)[-1].rstrip("/")
-        code = r.get("code")
-        ms = r.get("ms")
-        speed = "-" if ms is None else (f"{ms / 1000:.1f} s" if ms >= 1000 else f"{ms} ms")
-        inner += (f'<circle cx="44" cy="{y}" r="6" fill="{color}"><animate attributeName="opacity" values="1;0.45;1" dur="2.4s" repeatCount="indefinite"/></circle>'
-                  f'<text x="64" y="{y - 2}" font-family="{SANS}" font-size="15.5" font-weight="700" fill="#e2e8f0">{xml(r["name"])}</text>'
-                  f'<text x="64" y="{y + 14}" font-family="{FONT}" font-size="11.5" fill="#64748b">{xml(host[:62])}</text>'
-                  f'<text x="560" y="{y + 4}" font-family="{FONT}" font-size="14" font-weight="700" fill="{color}">{label}</text>'
-                  f'<text x="700" y="{y + 4}" font-family="{FONT}" font-size="14" fill="#cbd5e1">{code if code else "-"}</text>'
-                  f'<text x="790" y="{y + 4}" font-family="{FONT}" font-size="14" fill="#cbd5e1">{xml(speed)}</text>')
-    stamp = ist_stamp(now)
-    inner += (f'<text x="32" y="{h - 22}" font-family="{FONT}" font-size="11.5" fill="#64748b">last patrol {xml(stamp)} · WAKING = answered slowly (free hosting cold start)</text>')
-    return _card(1000, h, inner)
-
-
-# ------------------------------------------------------------ dashboard
-def _chip(x, y, w, label, value, color):
-    return (f'<rect x="{x}" y="{y}" width="{w}" height="62" rx="12" fill="#171b3a" stroke="{BORDER}"/>'
-            f'<text x="{x + 12}" y="{y + 22}" font-family="{FONT}" font-size="10" letter-spacing="1.2" fill="#8b93b8">{xml(label)}</text>'
-            f'<text x="{x + 12}" y="{y + 49}" font-family="{SANS}" font-size="24" font-weight="800" fill="{color}">{xml(value)}</text>')
-
-
 def _languages(langs, y):
     total = sum(c for _, c in langs) or 1
-    top = langs[:7]
-    rest = sum(c for _, c in langs[7:])
-    items = top + ([("Other", rest)] if rest else [])
+    items = langs[:7] + ([("Other", sum(c for _, c in langs[7:]))] if len(langs) > 7 else [])
     out = (f'<text x="32" y="{y}" font-family="{SANS}" font-size="15" font-weight="700" fill="#f9a8d4">Languages</text>'
-           f'<text x="118" y="{y}" font-family="{SANS}" font-size="12.5" fill="#8b93b8">share of my public repos by primary language</text>')
-    x, bar_y = 32.0, y + 14
-    legend = ""
-    lx, ly = 32, bar_y + 40
+           f'<text x="118" y="{y}" font-family="{SANS}" font-size="12.5" fill="#8b93b8">share of my repositories by primary language</text>')
+    x, bar_y, lx, ly, legend = 32.0, y + 14, 32, y + 54, ""
     for i, (name, count) in enumerate(items):
         w = 936 * count / total
         color = _lang_color(name, i)
         out += f'<rect x="{x:.1f}" y="{bar_y}" width="{max(w - 2, 2):.1f}" height="14" rx="4" fill="{color}"/>'
         x += w
-        pct = round(100 * count / total)
-        label = f"{name} {pct}%"
+        label = f"{name} {round(100 * count / total)}%"
         if lx + 24 + len(label) * 8 > 968:
             lx, ly = 32, ly + 22
         legend += (f'<circle cx="{lx + 5}" cy="{ly - 4}" r="5" fill="{color}"/>'
                    f'<text x="{lx + 16}" y="{ly}" font-family="{SANS}" font-size="13" fill="#cbd5e1">{xml(label)}</text>')
         lx += 30 + len(label) * 8
-    return out + legend
+    return out + legend, ly
 
 
-def _heatmap(cells, y):
-    out = (f'<text x="32" y="{y}" font-family="{SANS}" font-size="15" font-weight="700" fill="#f9a8d4">Contributions · last year</text>')
-    left, top, size, gap = 62, y + 36, 14, 3
-    if not cells:
-        for col in range(53):
-            for row in range(7):
-                out += f'<rect x="{left + col * (size + gap)}" y="{top + row * (size + gap)}" width="{size}" height="{size}" rx="3" fill="{HEAT[0]}"/>'
-        out += f'<text x="500" y="{top + 62}" text-anchor="middle" font-family="{SANS}" font-size="15" fill="#cbd5e1">Teddy draws this after his first run on GitHub Actions</text>'
-        return out, top + 7 * (size + gap)
-    first = date.fromisoformat(cells[0][0])
-    offset = (first.weekday() + 1) % 7          # GitHub weeks start on Sunday
-    last_month, last_col = None, -9
-    for idx, (d, count, lvl) in enumerate(cells):
-        col, row = divmod(idx + offset, 7)
-        day = date.fromisoformat(d)
-        if day.month != last_month and col - last_col >= 3 and day.day <= 7 + 7:
-            out += f'<text x="{left + col * (size + gap)}" y="{top - 8}" font-family="{FONT}" font-size="11" fill="#8b93b8">{day.strftime("%b")}</text>'
-            last_month, last_col = day.month, col
-        out += (f'<rect x="{left + col * (size + gap)}" y="{top + row * (size + gap)}" width="{size}" height="{size}" rx="3" fill="{HEAT[lvl]}">'
-                f'<title>{count} contributions on {d}</title></rect>')
-    for row, name in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
-        out += f'<text x="32" y="{top + row * (size + gap) + 11}" font-family="{FONT}" font-size="10.5" fill="#64748b">{name}</text>'
-    bottom = top + 7 * (size + gap)
-    out += f'<text x="802" y="{bottom + 22}" font-family="{FONT}" font-size="11" fill="#8b93b8">less</text>'
-    for i in range(5):
-        out += f'<rect x="{836 + i * 18}" y="{bottom + 11}" width="13" height="13" rx="3" fill="{HEAT[i]}"/>'
-    out += f'<text x="932" y="{bottom + 22}" font-family="{FONT}" font-size="11" fill="#8b93b8">more</text>'
-    return out, bottom
+def _monthly(months, y):
+    """Bars of contributions per month: a smooth view of effort instead of a day-by-day grid."""
+    peak = max(v for _, v in months) or 1
+    out = (f'<text x="32" y="{y}" font-family="{SANS}" font-size="15" font-weight="700" fill="#f9a8d4">Monthly output</text>'
+           f'<text x="150" y="{y}" font-family="{SANS}" font-size="12.5" fill="#8b93b8">contributions per month, last {len(months)} months</text>')
+    base, top = y + 130, y + 30
+    slot = 936 / max(len(months), 1)
+    for i, (key, value) in enumerate(months):
+        h = max(4, (base - top) * value / peak)
+        x = 32 + i * slot + slot * 0.18
+        w = slot * 0.64
+        shade = "#e0559b" if value == peak else "#a23d9e"
+        out += (f'<rect x="{x:.1f}" y="{base - h:.1f}" width="{w:.1f}" height="{h:.1f}" rx="5" fill="{shade}"/>'
+                f'<text x="{x + w / 2:.1f}" y="{base - h - 6:.1f}" text-anchor="middle" font-family="{FONT}" font-size="11" fill="#cbd5e1">{value}</text>'
+                f'<text x="{x + w / 2:.1f}" y="{base + 18}" text-anchor="middle" font-family="{FONT}" font-size="11" fill="#8b93b8">{key[5:]}/{key[2:4]}</text>')
+    return out, base + 18
 
 
-def render_dashboard(user, repos, langs, calendar, leetcode, health, now):
-    user = user or {}
-    stars = sum(r.get("stars", 0) for r in repos)
-    cal = calendar or {}
-    lc = (leetcode or {}).get("all")
-    chips = [
-        ("PUBLIC REPOS", user.get("public_repos", len(repos)), "#7dd3fc"),
-        ("STARS", stars, "#fde68a"),
-        ("FOLLOWERS", user.get("followers", "-"), "#f9a8d4"),
-        ("CONTRIBS · 1Y", cal.get("total", "-"), "#86efac"),
-        ("STREAK", f'{cal["current"]} d' if "current" in cal else "-", "#fdba74"),
-        ("BEST STREAK", f'{cal["longest"]} d' if "longest" in cal else "-", "#c4b5fd"),
-        ("LEETCODE", lc if lc is not None else "-", "#fbbf24"),
-    ]
-    inner = (f'<text x="32" y="40" font-family="{SANS}" font-size="22" font-weight="800" fill="#f8fafc">My GitHub pulse</text>'
-             f'<text x="236" y="40" font-family="{SANS}" font-size="13.5" fill="#8b93b8">numbers read from the GitHub API by my own code, not by a third-party widget</text>')
-    w = 128
-    for i, (label, value, color) in enumerate(chips):
-        inner += _chip(32 + i * (w + 6.7), 58, w, label, value, color)
-    inner += _languages(langs, 160)
-    heat, bottom = _heatmap(cal.get("cells"), 262)
-    inner += heat
-    foot = bottom + 62
-    inner += (f'<line x1="32" y1="{foot - 24}" x2="968" y2="{foot - 24}" stroke="{BORDER}"/>'
-              f'<text x="32" y="{foot}" font-family="{FONT}" font-size="12" fill="#8b93b8">shelf health </text>'
-              f'<text x="130" y="{foot}" font-family="{FONT}" font-size="12" font-weight="700" fill="#86efac">{health["percent"]}%</text>'
-              f'<text x="168" y="{foot}" font-family="{FONT}" font-size="12" fill="#64748b">(repos with a description and 3+ topics)  ·  updated {xml(ist_stamp(now))}</text>')
-    return _card(1000, foot + 24, inner)
+def render_dashboard(chips, langs, months, now):
+    inner = (f'<text x="32" y="40" font-family="{SANS}" font-size="22" font-weight="800" fill="#f8fafc">Pulse</text>'
+             f'<text x="100" y="40" font-family="{SANS}" font-size="13.5" fill="#8b93b8">read from the GitHub API by my own code, not by a third-party widget</text>'
+             f'{_chip_row(chips, 32, 58, 936, 66, "#7dd3fc", 10)}')
+    lang_svg, y = _languages(langs, 160)
+    inner += lang_svg
+    if months:
+        chart, y = _monthly(months, y + 46)
+        inner += chart
+    foot = y + 40
+    inner += (f'<line x1="32" y1="{foot - 22}" x2="968" y2="{foot - 22}" stroke="{BORDER}"/>'
+              f'<text x="32" y="{foot}" font-family="{FONT}" font-size="12" fill="#64748b">updated {xml(ist_stamp(now))}</text>')
+    return _card(1000, foot + 22, inner)
+
+
+# ------------------------------------------------------------ project card
+def _wrap(text, width):
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        if len(cur) + len(w) + 1 > width and cur:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = f"{cur} {w}".strip()
+    return lines + ([cur] if cur else [])
+
+
+def render_project_card(p, live):
+    accent = p.get("accent", "#7dd3fc")
+    lines = _wrap(p["tagline"], 56)[:2]
+    badge = ("LIVE", "#14532d", "#86efac") if live else ("CODE", "#1e2347", "#a5b4fc")
+    extra = p.get("badge", "")
+    inner = (f'<rect x="0" y="0" width="7" height="230" fill="{accent}"/>'
+             f'<text x="30" y="48" font-family="{SANS}" font-size="25" font-weight="800" fill="#f8fafc">{xml(p["name"])}</text>'
+             f'<rect x="394" y="26" width="58" height="26" rx="13" fill="{badge[1]}"/>'
+             f'<text x="423" y="44" text-anchor="middle" font-family="{FONT}" font-size="12.5" font-weight="700" fill="{badge[2]}">{badge[0]}</text>')
+    if live:
+        inner += f'<circle cx="408" cy="39" r="3.5" fill="#4ade80"><animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/></circle>'
+    for i, line in enumerate(lines):
+        inner += f'<text x="30" y="{80 + i * 21}" font-family="{SANS}" font-size="14" fill="#a8b0d3">{xml(line)}</text>'
+    inner += (f'<text x="30" y="142" font-family="{FONT}" font-size="10.5" letter-spacing="1.6" fill="{accent}">WHAT IT PROVES</text>'
+              f'<text x="30" y="164" font-family="{SANS}" font-size="15.5" font-weight="600" fill="#e2e8f0">{xml(p["proves"])}</text>')
+    x = 30
+    for tech in p["tech"][:4]:
+        w = 14 + len(tech) * 7.4
+        inner += (f'<rect x="{x}" y="184" width="{w:.0f}" height="26" rx="13" fill="{PANEL}" stroke="{BORDER}"/>'
+                  f'<text x="{x + w / 2:.0f}" y="201" text-anchor="middle" font-family="{FONT}" font-size="12" fill="#cbd5e1">{xml(tech)}</text>')
+        x += w + 8
+    if extra:
+        inner += f'<text x="452" y="201" text-anchor="end" font-family="{FONT}" font-size="11.5" fill="#8b93b8">{xml(extra)}</text>'
+    return svg(480, 230, f'<rect x="0.5" y="0.5" width="479" height="229" rx="18" fill="{CARD}" stroke="{BORDER}"/>'
+               f'<clipPath id="c"><rect width="480" height="230" rx="18"/></clipPath><g clip-path="url(#c)">{inner}</g>')
+
+
+# ------------------------------------------------------------ stack
+def render_stack(stack):
+    out, y = "", 34
+    for row, items in stack.items():
+        learning = row.lower().startswith("learning")
+        out += f'<text x="32" y="{y + 16}" font-family="{FONT}" font-size="11" letter-spacing="1.5" fill="{"#fde68a" if learning else "#8b93b8"}">{xml(row.upper())}</text>'
+        x, cy = 220, y
+        for item in items:
+            w = 18 + len(item) * 8
+            if x + w > 968:
+                x, cy = 220, cy + 38
+            if learning:
+                out += (f'<rect x="{x}" y="{cy}" width="{w}" height="28" rx="14" fill="none" stroke="#fde68a" stroke-dasharray="4 3"/>'
+                        f'<text x="{x + w / 2}" y="{cy + 19}" text-anchor="middle" font-family="{SANS}" font-size="13.5" fill="#fde68a">{xml(item)}</text>')
+            else:
+                hot = item in ("Java", "Python")
+                out += (f'<rect x="{x}" y="{cy}" width="{w}" height="28" rx="14" fill="{"#3b1d63" if hot else PANEL}" stroke="{"#f9a8d4" if hot else BORDER}"/>'
+                        f'<text x="{x + w / 2}" y="{cy + 19}" text-anchor="middle" font-family="{SANS}" font-size="13.5" font-weight="{700 if hot else 500}" fill="{"#fbcfe8" if hot else "#e2e8f0"}">{xml(item)}</text>')
+            x += w + 8
+        y = cy + 50
+    return _card(1000, y + 6, out)

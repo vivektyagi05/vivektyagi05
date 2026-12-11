@@ -1,35 +1,38 @@
-"""Teddy's mood is computed from real signals, never chosen by hand."""
+"""Teddy is always in a good mood. The mood only changes between happy ways of being.
+
+Rules (first match wins):
+  sleepy   -> it is night in India (22:00 to 05:00 IST)
+  excited  -> 5 or more pushes in the last 7 days
+  building -> a push in the last 48 hours (hard hat on)
+  happy    -> everything else
+
+Problems (a failing demo, a quiet week) are never shown on the public page. A failing demo is reported
+privately to the owner through GitHub Actions instead (see engine.collect_alerts).
+"""
 from __future__ import annotations
 
-from .util import parse_iso
+from .util import IST, ago, parse_iso
 
-PALETTE = {
-    "happy": "#86efac", "excited": "#fde68a", "worried": "#fca5a5", "sleepy": "#c4b5fd",
-}
-TITLES = {"happy": "happy", "excited": "buzzing", "worried": "worried", "sleepy": "napping"}
+PALETTE = {"happy": "#86efac", "excited": "#fde68a", "building": "#fbbf24", "sleepy": "#c4b5fd"}
+TITLES = {"happy": "happy", "excited": "buzzing", "building": "building", "sleepy": "sleeping"}
 
 
-def decide(patrol, activity, now, cfg=None, down_after=2):
+def decide(activity, now, cfg=None, live_count=0):
     cfg = cfg or {}
-    patrol = patrol or []
     activity = activity or {}
-    broken = [p for p in patrol if p.get("fails", 0) >= down_after]
-    last = parse_iso(activity["last_push_at"]) if activity.get("last_push_at") else None
-    idle_days = (now - last).days if last else None
+    hour = now.astimezone(IST).hour
     pushes = activity.get("pushes_7d", 0)
+    last = parse_iso(activity["last_push_at"]) if activity.get("last_push_at") else None
+    since_hours = (now - last).total_seconds() / 3600 if last else None
 
-    if broken:
-        names = ", ".join(p["name"] for p in broken[:2]) + ("..." if len(broken) > 2 else "")
-        mood, reason = "worried", f"{len(broken)} of {len(patrol)} live demos failed two patrols in a row ({names})."
-    elif idle_days is not None and idle_days >= cfg.get("sleepy_days", 7):
-        mood, reason = "sleepy", f"No push for {idle_days} days, so Teddy is taking a nap."
+    if hour >= cfg.get("night_from", 22) or hour < cfg.get("night_until", 5):
+        mood, reason = "sleepy", "Good night! The page refreshes itself while Teddy sleeps."
     elif pushes >= cfg.get("excited_pushes_7d", 5):
-        mood, reason = "excited", f"{pushes} pushes in the last 7 days. Teddy is buzzing."
+        mood, reason = "excited", f"{pushes} pushes this week. Teddy is buzzing."
+    elif since_hours is not None and since_hours <= cfg.get("building_hours", 48):
+        mood, reason = "building", f"Building right now. Last push {ago(last, now)}."
     else:
         mood = "happy"
-        if patrol:
-            up = sum(1 for p in patrol if p["status"] != "down")
-            reason = f"{up} of {len(patrol)} live demos answered the last patrol."
-        else:
-            reason = "Teddy's first patrol is on its way."
+        reason = (f"{live_count} live apps verified working. Welcome, have a look around."
+                  if live_count else "Welcome! Have a look around.")
     return {"mood": mood, "title": TITLES[mood], "reason": reason, "color": PALETTE[mood]}

@@ -1,4 +1,4 @@
-"""Teddy's patrol: visit every live demo and decide whether it is up, waking up, or down."""
+"""Teddy's patrol: visit every live demo and remember when it last answered correctly."""
 from __future__ import annotations
 
 import time
@@ -21,21 +21,18 @@ def _fetch(url, timeout):
     return code, int((time.monotonic() - start) * 1000)
 
 
-def classify(code, ms, slow_ms):
-    """up: answered fast | waking: answered but slow (free-tier cold start) | down: error status."""
-    if code in (401, 403, 429) or 200 <= code < 400:       # protected or rate-limited still means alive
-        return "waking" if ms > slow_ms else "up"
-    return "down"
+def classify(code):
+    """A page that answers (even a login wall or a rate limit) is alive. Slow first loads are normal on free hosting."""
+    return "up" if code in (401, 403, 429) or 200 <= code < 400 else "down"
 
 
-def check(url, *, timeout=45, attempts=2, retry_wait=4, slow_ms=8000, fetch=_fetch, sleep=time.sleep):
+def check(url, *, timeout=45, attempts=2, retry_wait=4, fetch=_fetch, sleep=time.sleep):
     last_error, code, ms = "", None, None
     for attempt in range(attempts):
         try:
             code, ms = fetch(url, timeout)
-            status = classify(code, ms, slow_ms)
-            if status != "down":
-                return {"status": status, "code": code, "ms": ms, "error": ""}
+            if classify(code) == "up":
+                return {"status": "up", "code": code, "ms": ms, "error": ""}
             last_error = f"HTTP {code}"
         except Exception as exc:  # network errors, timeouts, DNS, TLS
             code, ms, last_error = None, None, type(exc).__name__
@@ -45,13 +42,16 @@ def check(url, *, timeout=45, attempts=2, retry_wait=4, slow_ms=8000, fetch=_fet
 
 
 def run(demos, previous, now, cfg, fetch=_fetch, sleep=time.sleep):
-    """Check every demo; count consecutive failed patrols so one bad moment does not raise an alarm."""
+    """Check every demo. Keeps `last_ok_at` (what the public board shows) and a private failure counter."""
     before = {p["name"]: p for p in (previous or [])}
     results = []
     for demo in demos:
         res = check(demo["url"], timeout=cfg.get("timeout", 45), attempts=cfg.get("attempts", 2),
-                    retry_wait=cfg.get("retry_wait", 4), slow_ms=cfg.get("slow_ms", 8000), fetch=fetch, sleep=sleep)
-        fails = before.get(demo["name"], {}).get("fails", 0) + 1 if res["status"] == "down" else 0
+                    retry_wait=cfg.get("retry_wait", 4), fetch=fetch, sleep=sleep)
+        prev = before.get(demo["name"], {})
+        down = res["status"] == "down"
         results.append({"name": demo["name"], "repo": demo.get("repo", ""), "url": demo["url"], **res,
-                        "fails": fails, "checked_at": iso(now)})
+                        "fails": prev.get("fails", 0) + 1 if down else 0,
+                        "last_ok_at": prev.get("last_ok_at") if down else iso(now),
+                        "checked_at": iso(now)})
     return results

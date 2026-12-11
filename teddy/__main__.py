@@ -28,6 +28,7 @@ def main(argv=None):
     sub.add_parser("render", help="redraw everything from saved data (no network)")
     sub.add_parser("patrol", help="check the live demos and print the result")
     sub.add_parser("lesson", help="write one lesson into the learning loop")
+    sub.add_parser("alerts", help="private owner alerts (exit 1 when a demo keeps failing)")
     g = sub.add_parser("guestbook", help="process / answer guestbook issues (used by GitHub Actions)")
     g.add_argument("action", choices=["process", "reply"])
     args = p.parse_args(argv)
@@ -39,7 +40,16 @@ def main(argv=None):
     elif args.cmd == "patrol":
         cfg = read_json(ROOT / "teddy.config.json", {})
         for r in patrol.run(cfg["demos"], [], utcnow(), cfg.get("patrol", {})):
-            print(f"{r['status'].upper():7} {r['code'] or '-':>4} {str(r['ms'] or '-'):>6} ms  {r['name']}")
+            print(f"{r['status'].upper():5} {r['code'] or '-':>4} {str(r['ms'] or '-'):>6} ms  {r['name']}")
+    elif args.cmd == "alerts":
+        found = engine.alerts()
+        for a in found:
+            print(f"::warning title=Demo needs attention::{a['name']} failed {a['fails']} checks in a row ({a['error']}). {a['url']}")
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if found and summary:
+            with open(summary, "a", encoding="utf-8") as fh:
+                fh.write("### Teddy alert (private)\n" + "\n".join(f"- **{a['name']}** failed {a['fails']} checks: {a['error']}" for a in found) + "\n")
+        sys.exit(1 if found else 0)
     elif args.cmd == "lesson":
         item = lessons.add_lesson(lessons.ask())
         engine.build(network=False)

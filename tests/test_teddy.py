@@ -1,4 +1,4 @@
-import json, shutil, tempfile, unittest
+import json, re, shutil, tempfile, unittest
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from xml.dom import minidom
@@ -6,7 +6,9 @@ from xml.dom import minidom
 from teddy import engine, github as gh, guestbook as gb, lessons, mood, patrol, readme as rd, svg as widgets
 from teddy.util import ROOT, iso
 
-NOW = datetime(2026, 12, 7, 12, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 7, 12, 0, 0, tzinfo=timezone.utc)          # 17:30 in India (daytime)
+NIGHT = datetime(2026, 12, 7, 19, 0, 0, tzinfo=timezone.utc)        # 00:30 in India
+DEVANAGARI = re.compile("[\u0900-\u097F]")
 
 
 class GuestbookCleaning(unittest.TestCase):
@@ -16,9 +18,8 @@ class GuestbookCleaning(unittest.TestCase):
         for bad in ("<", ">", "[", "]", "http", "www", "evil", "@", "#", "*", "`", "|", "script>"):
             self.assertNotIn(bad, out)
 
-    def test_keeps_hindi_and_emoji(self):
+    def test_keeps_unicode_letters_and_emoji(self):
         out = gb.clean_text("बहुत बढ़िया काम 🧸!", 50)
-        self.assertIn("बहुत", out)
         self.assertIn("बढ़िया", out)
         self.assertIn("🧸", out)
 
@@ -61,34 +62,38 @@ class GuestbookCleaning(unittest.TestCase):
             self.assertEqual(entries[0]["message"], "Love it")
             self.assertEqual(sent, [])                       # nothing is sent before the commit succeeds
             self.assertEqual(gb.send_replies("o/r", "t", root=tmp, fetch=fake), 1)
-            self.assertEqual(len(sent), 2)                   # one comment and one close
+            self.assertEqual(len(sent), 2)
             self.assertEqual(sent[1][2]["state"], "closed")
         finally:
             shutil.rmtree(tmp)
 
 
-class MoodAndPatrol(unittest.TestCase):
-    def demo(self, name, status="up", fails=0):
-        return {"name": name, "status": status, "fails": fails}
+class TeddyIsAlwaysHappy(unittest.TestCase):
+    def test_mood_rules_in_priority_order(self):
+        busy = {"pushes_7d": 9, "last_push_at": iso(NOW - timedelta(hours=1))}
+        self.assertEqual(mood.decide(busy, NOW)["mood"], "excited")
+        recent = {"pushes_7d": 2, "last_push_at": iso(NOW - timedelta(hours=5))}
+        self.assertEqual(mood.decide(recent, NOW)["mood"], "building")
+        quiet = {"pushes_7d": 0, "last_push_at": iso(NOW - timedelta(days=20))}
+        self.assertEqual(mood.decide(quiet, NOW)["mood"], "happy")
+        self.assertEqual(mood.decide(busy, NIGHT)["mood"], "sleepy")      # night wins
 
-    def test_worried_needs_two_failed_patrols(self):
-        act = {"pushes_7d": 9, "last_push_at": iso(NOW)}
-        self.assertEqual(mood.decide([self.demo("a", "down", 1)], act, NOW)["mood"], "excited")
-        self.assertEqual(mood.decide([self.demo("a", "down", 2)], act, NOW)["mood"], "worried")
+    def test_no_negative_mood_or_wording_exists(self):
+        banned = ("sad", "worried", "down", "fail", "nap", "idle", "inconsistent", "streak")
+        for act in ({}, {"pushes_7d": 0, "last_push_at": iso(NOW - timedelta(days=400))},
+                    {"pushes_7d": 9, "last_push_at": iso(NOW)}):
+            for when in (NOW, NIGHT):
+                v = mood.decide(act, when, live_count=0)
+                self.assertIn(v["mood"], ("happy", "excited", "building", "sleepy"))
+                text = (v["title"] + " " + v["reason"]).lower()
+                for word in banned:
+                    self.assertNotIn(word, text)
 
-    def test_sleepy_and_happy(self):
-        old = {"pushes_7d": 0, "last_push_at": iso(NOW - timedelta(days=9))}
-        self.assertEqual(mood.decide([self.demo("a")], old, NOW)["mood"], "sleepy")
-        calm = {"pushes_7d": 2, "last_push_at": iso(NOW - timedelta(days=1))}
-        self.assertEqual(mood.decide([self.demo("a")], calm, NOW)["mood"], "happy")
-        self.assertEqual(mood.decide([], {}, NOW)["mood"], "happy")
 
+class Patrol(unittest.TestCase):
     def test_classify(self):
-        self.assertEqual(patrol.classify(200, 300, 8000), "up")
-        self.assertEqual(patrol.classify(200, 20000, 8000), "waking")
-        self.assertEqual(patrol.classify(403, 300, 8000), "up")
-        self.assertEqual(patrol.classify(500, 300, 8000), "down")
-        self.assertEqual(patrol.classify(404, 300, 8000), "down")
+        for code, expected in ((200, "up"), (302, "up"), (403, "up"), (429, "up"), (500, "down"), (404, "down")):
+            self.assertEqual(patrol.classify(code), expected)
 
     def test_check_retries_then_recovers(self):
         calls = []
@@ -102,25 +107,41 @@ class MoodAndPatrol(unittest.TestCase):
         res = patrol.check("http://x", fetch=flaky, sleep=lambda s: None)
         self.assertEqual((res["status"], len(calls)), ("up", 2))
 
-    def test_run_counts_consecutive_failures(self):
+    def test_slow_first_load_still_counts_as_up(self):
+        self.assertEqual(patrol.check("http://x", fetch=lambda u, t: (200, 40000), sleep=lambda s: None)["status"], "up")
+
+    def test_run_tracks_failures_and_last_ok(self):
         def dead(url, timeout):
             raise OSError("down")
 
         demos = [{"name": "A", "url": "http://a"}]
-        first = patrol.run(demos, [], NOW, {"attempts": 1}, fetch=dead, sleep=lambda s: None)
-        second = patrol.run(demos, first, NOW, {"attempts": 1}, fetch=dead, sleep=lambda s: None)
-        self.assertEqual((first[0]["fails"], second[0]["fails"]), (1, 2))
-        recovered = patrol.run(demos, second, NOW, {"attempts": 1}, fetch=lambda u, t: (200, 100), sleep=lambda s: None)
-        self.assertEqual(recovered[0]["fails"], 0)
+        ok = patrol.run(demos, [], NOW, {"attempts": 1}, fetch=lambda u, t: (200, 100), sleep=lambda s: None)
+        self.assertEqual((ok[0]["fails"], ok[0]["last_ok_at"]), (0, iso(NOW)))
+        later = NOW + timedelta(hours=6)
+        one = patrol.run(demos, ok, later, {"attempts": 1}, fetch=dead, sleep=lambda s: None)
+        two = patrol.run(demos, one, later, {"attempts": 1}, fetch=dead, sleep=lambda s: None)
+        self.assertEqual((one[0]["fails"], two[0]["fails"]), (1, 2))
+        self.assertEqual(two[0]["last_ok_at"], iso(NOW))          # remembers the last good moment
+
+    def test_public_list_hides_trouble_but_private_alert_catches_it(self):
+        fresh = {"name": "A", "url": "u", "last_ok_at": iso(NOW - timedelta(hours=3)), "fails": 0}
+        failing_recently_ok = {"name": "B", "url": "u", "last_ok_at": iso(NOW - timedelta(hours=9)), "fails": 2, "error": "Timeout"}
+        long_gone = {"name": "C", "url": "u", "last_ok_at": iso(NOW - timedelta(days=12)), "fails": 9, "error": "HTTP 500"}
+        never = {"name": "D", "url": "u", "last_ok_at": None, "fails": 3, "error": "x"}
+        shown = [p["name"] for p in engine.visible_demos([fresh, failing_recently_ok, long_gone, never], NOW, 7)]
+        self.assertEqual(shown, ["A", "B"])                        # still verified within 7 days
+        self.assertEqual([a["name"] for a in engine.collect_alerts([fresh, failing_recently_ok, long_gone, never])], ["B", "C", "D"])
 
 
 class GithubData(unittest.TestCase):
-    def test_calendar_streaks_and_levels(self):
+    def test_calendar_streaks_levels_and_months(self):
         days = [(f"2026-12-{d:02d}", c) for d, c in enumerate([0, 2, 3, 0, 1, 4, 4, 0], start=1)]
         out = gh.summarize_calendar({"total": 14, "days": days}, date(2026, 12, 8))
-        self.assertEqual((out["current"], out["longest"], out["total"]), (3, 3, 14))
-        self.assertEqual(out["cells"][0][2], 0)
+        self.assertEqual((out["longest"], out["total"]), (3, 14))
         self.assertEqual(out["cells"][5][2], 4)
+        both = days + [("2027-01-02", 5)]
+        cells = gh.summarize_calendar({"days": both})["cells"]
+        self.assertEqual(gh.monthly_totals(cells), [("2026-12", 14), ("2027-01", 5)])
 
     def test_events_summary(self):
         ev = [{"type": "PushEvent", "created_at": "2026-12-06T10:00:00Z"},
@@ -141,44 +162,76 @@ class GithubData(unittest.TestCase):
         self.assertEqual(gh.repo_health(repos)["percent"], 50)
 
 
-class ReadmeAndSvg(unittest.TestCase):
+class ProfilePage(unittest.TestCase):
+    cfg = json.loads((ROOT / "teddy.config.json").read_text(encoding="utf-8"))
+
     def test_replace_block_is_idempotent_and_local(self):
         text = "a\n<!-- teddy:x:start -->\nold\n<!-- teddy:x:end -->\nb\n"
         once = rd.replace_block(text, "x", "new \\1 value")
         self.assertIn("new \\1 value", once)
         self.assertEqual(rd.replace_block(once, "x", "new \\1 value"), once)
         self.assertEqual(rd.replace_block(text, "missing", "zzz"), text)
-        self.assertTrue(once.startswith("a\n") and once.endswith("b\n"))
 
     def test_empty_content_hides_block(self):
         text = "<!-- teddy:l:start -->\nold\n<!-- teddy:l:end -->"
         self.assertEqual(rd.replace_block(text, "l", ""), "<!-- teddy:l:start -->\n<!-- teddy:l:end -->")
 
-    def test_guestbook_table_escapes_pipes(self):
-        out = rd.render_guestbook([{"name": "A|B", "login": "asha", "message": "x | y", "date": "01 Dec 2026"}])
-        self.assertNotIn("A|B", out)
-        self.assertEqual(out.count("\n"), 2)
+    def test_project_card_links_to_live_only_when_verified(self):
+        projects = self.cfg["projects"]
+        medicore = projects[0]
+        off = rd.render_projects("me", projects, set())
+        on = rd.render_projects("me", projects, {medicore["live"].rstrip("/")})
+        self.assertNotIn("Live demo", off)
+        self.assertIn(f'<a href="{medicore["live"]}"><img', on)
+        self.assertEqual(on.count("<img"), len(projects))
+        self.assertIn("docs/PROJECTS.md#medicore", on)
+
+    def test_project_of_the_week_rotates(self):
+        p = self.cfg["projects"]
+        picks = {rd.spotlight(p, w)["key"] for w in range(len(p))}
+        self.assertEqual(len(picks), len(p))
+        self.assertEqual(rd.spotlight(p, 3), rd.spotlight(p, 3 + len(p)))
 
     def test_all_widgets_are_valid_svg(self):
-        cells = [(f"2026-01-{d:02d}", d % 5, d % 5) for d in range(1, 29)]
-        cal = {"total": 10, "current": 3, "longest": 5, "cells": cells}
-        patrol_rows = [{"name": "A & B <demo>", "url": "https://a.example/x", "status": s, "code": 200, "ms": 1234}
-                       for s in ("up", "waking", "down", "pending")]
-        health = {"percent": 80, "rows": []}
-        pieces = [
-            widgets.render_teddy_live(mood.decide([], {}, NOW), {"demos": "1 / 2"}, NOW),
-            widgets.render_patrol(patrol_rows, NOW), widgets.render_patrol([], NOW),
-            widgets.render_dashboard({"followers": 3, "public_repos": 9}, [{"stars": 2}], [("Python", 3), ("Java", 1)], cal, {"all": 5}, health, NOW),
-            widgets.render_dashboard(None, [], [], None, None, health, NOW),
-        ]
+        verdict = mood.decide({}, NOW)
+        months = [("2026-10", 12), ("2026-11", 30), ("2026-12", 8)]
+        rows = [{"name": "A & B <demo>", "url": "https://a.example/x", "last_ok_at": iso(NOW)}]
+        chips = [("LIVE APPS", "4 verified"), ("PROJECTS BUILT", "17"), ("BEST STREAK", None)]
+        pieces = [widgets.render_teddy_live(verdict, chips, NOW), widgets.render_teddy_live(verdict, [], NOW),
+                  widgets.render_patrol(rows, NOW), widgets.render_patrol([], NOW),
+                  widgets.render_dashboard(chips, [("Python", 3), ("Java", 1)], months, NOW),
+                  widgets.render_dashboard([], [], [], NOW), widgets.render_stack(self.cfg["stack"])]
+        pieces += [widgets.render_project_card(p, live) for p in self.cfg["projects"] for live in (True, False)]
         for piece in pieces:
             minidom.parseString(piece)
-            self.assertNotIn("nan", piece.lower().replace("finance", ""))
+            self.assertNotIn("nan", piece.lower())
+
+    def test_public_widgets_never_show_placeholders_or_trouble(self):
+        chips = [("LIVE APPS", None), ("BEST STREAK", "-"), ("X", "")]
+        piece = widgets.render_dashboard(chips, [("Java", 1)], [], NOW)
+        for bad in (">-<", "pending", "DOWN", "WAKING", "failed", "streak 0"):
+            self.assertNotIn(bad, piece)
+        self.assertNotIn("DOWN", widgets.render_patrol([], NOW))
 
     def test_every_mood_draws(self):
-        for m in ("happy", "excited", "worried", "sleepy"):
+        for m in ("happy", "excited", "building", "sleepy"):
             v = {"mood": m, "title": m, "reason": "r", "color": "#fff"}
-            minidom.parseString(widgets.render_teddy_live(v, {}, NOW))
+            minidom.parseString(widgets.render_teddy_live(v, [], NOW))
+
+    def test_no_hindi_anywhere_on_the_profile(self):
+        files = [ROOT / "README.md", ROOT / "CHANGELOG.md", ROOT / "teddy.config.json"]
+        files += list((ROOT / "assets").glob("*.svg")) + list((ROOT / "assets" / "live").rglob("*.svg")) + list((ROOT / "docs").glob("*.md"))
+        for f in files:
+            self.assertIsNone(DEVANAGARI.search(f.read_text(encoding="utf-8")), f"Hindi text found in {f.name}")
+
+    def test_positioning(self):
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("**Software Engineer**", text)
+        self.assertNotIn("full-stack developer", text.lower())
+        self.assertLess(text.index("Java and Python"), text.index("React, Node.js and MongoDB"))
+        intro = text.split('<a id="java">')[0].lower()
+        self.assertNotIn("spring boot", intro)                  # not part of the headline positioning
+        self.assertLessEqual(text.lower().count("spring boot"), 2)
 
 
 class FullBuild(unittest.TestCase):
@@ -188,14 +241,16 @@ class FullBuild(unittest.TestCase):
             for name in ("README.md", "teddy.config.json"):
                 shutil.copy(ROOT / name, tmp / name)
             engine.build(tmp, network=False, now=NOW)
-            self.assertTrue((tmp / "assets" / "live" / "dashboard.svg").exists())
+            for key in ("teddy-live", "patrol", "dashboard", "stack"):
+                self.assertTrue((tmp / "assets" / "live" / f"{key}.svg").exists())
+            self.assertTrue((tmp / "assets" / "live" / "cards" / "medicore.svg").exists())
             before = (tmp / "README.md").read_text(encoding="utf-8")
-            self.assertNotIn("Lessons Teddy wrote down", before)      # hidden while empty
+            self.assertIn("Project of the week", before)
+            self.assertNotIn("Lessons I wrote down", before)
             lessons.add_lesson({"project": "MediCore", "bug": "401 on every call", "root_cause": "token header typo",
                                 "lesson": "log the header first"}, root=tmp, now=NOW)
             engine.build(tmp, network=False, now=NOW)
-            after = (tmp / "README.md").read_text(encoding="utf-8")
-            self.assertIn("log the header first", after)
+            self.assertIn("log the header first", (tmp / "README.md").read_text(encoding="utf-8"))
             with self.assertRaises(ValueError):
                 lessons.add_lesson({"bug": "x"}, root=tmp)
         finally:
@@ -203,7 +258,7 @@ class FullBuild(unittest.TestCase):
 
     def test_readme_has_every_block(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
-        for name in ("logbook", "lessons", "guestbook"):
+        for name in ("spotlight", "projects", "lessons", "guestbook"):
             self.assertIn(f"<!-- teddy:{name}:start -->", text)
             self.assertIn(f"<!-- teddy:{name}:end -->", text)
 

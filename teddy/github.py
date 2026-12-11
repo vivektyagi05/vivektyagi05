@@ -132,6 +132,15 @@ def summarize_calendar(cal, today=None):
             "cells": [(d, c, level(c)) for d, c in days]}
 
 
+def monthly_totals(cells, months=12):
+    """Contributions per calendar month (smooth view of effort, last N months)."""
+    totals = {}
+    for d, c, _lvl in cells or []:
+        totals[d[:7]] = totals.get(d[:7], 0) + c
+    keys = sorted(totals)[-months:]
+    return [(k, totals[k]) for k in keys]
+
+
 def repo_health(repos):
     """Discoverability score: every repo should explain itself (description) and be findable (3+ topics)."""
     rows, points = [], 0

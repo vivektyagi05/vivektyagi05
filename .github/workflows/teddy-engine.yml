@@ -42,3 +42,8 @@ jobs:
           if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
           git commit -m "🧸 teddy: patrol and refresh"
           for i in 1 2 3; do git pull --rebase origin main && git push && break || sleep 5; done
+
+      # Private alert: if a live app keeps failing, this step fails the run and GitHub emails the owner.
+      # Nothing about the failure is shown on the public profile.
+      - name: Alert the owner (private)
+        run: python -m teddy alerts

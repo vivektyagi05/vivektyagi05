@@ -1,5 +1,34 @@
 # Changelog
 
+## 4.0.0: "Focus" (less noise, real proof)
+
+### Positioning
+- Title is now **Software Engineer**. Java and Python lead; React, Node.js and MongoDB are how I ship. Spring Boot appears once, honestly, as "learning by building".
+- Short, strong intro. Hindi removed everywhere (header, social preview, README, docs).
+
+### Projects
+- Six flagship **clickable cards**, generated from `teddy.config.json`: MediCore HMS (live), AI News Intelligence (live), AI Generator (live), SmartAttend AI, PulseJam, CrowdSense.
+- CRM moved to "Also built". Small tools, old exercises and the long table removed; architecture diagrams moved to `docs/PROJECTS.md`.
+- New **Java & DSA** table, an honest **stack** card (learning items drawn dashed) and a **How I work** table where every claim links to proof.
+- **Project of the week** rotates automatically.
+
+### Teddy
+- Always positive: sleeping (night), buzzing, building (hard hat), happy. No worried or sad state.
+- No streak counter, no heat map, no followers or stars chips. Effort is shown as **monthly output** and totals.
+- Live apps board lists only apps verified working in the last 7 days. Problems are alerted **privately** (failed Actions run emails the owner).
+- Patrol targets are the four best deployed apps, including the MediCore live site.
+
+### Removed
+- Snake workflow, logbook table, mood table, system diagram, journey timeline, skill garden, speech bubble, dividers, shelf-health number on the public page.
+
+### Quality
+- Tests updated for the new rules (positive-only mood, public/private split, card generation, project of the week, no Hindi on the profile).
+
+### After you push
+1. Delete old files first (see the chat message), then push.
+2. Actions tab: run **Teddy engine** once. Live badges appear after that run.
+3. Do the repo clean-up in `docs/DISCOVERABILITY.md` (delete the fork, rename PulseJam, set the MediCore website).
+
 ## 3.0.0: "Teddy engine" (real, running, connected)
 
 ### Why
