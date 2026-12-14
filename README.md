@@ -40,7 +40,7 @@
 ## 🛠️ Projects
 
 <!-- teddy:spotlight:start -->
-> ⭐ **Project of the week: AI Generator.** Django app on Groq with OTP login, secure auth and chat history. [Code](https://github.com/vivektyagi05/Ai_Generator)
+> ⭐ **Project of the week: SmartAttend AI.** Attendance platform with a separate face-recognition service. [Code](https://github.com/vivektyagi05/SmartAttend-AI)
 <!-- teddy:spotlight:end -->
 
 <!-- teddy:projects:start -->
