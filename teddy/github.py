@@ -78,17 +78,32 @@ def slim_user(u):
 
 
 def summarize_events(events, now):
-    """Push count in the last 7 days and the time of the most recent push."""
-    pushes, last = 0, None
+    """Summarise public pushes and retain a small, factual recent-activity feed."""
+    pushes, last, recent = 0, None, []
     for ev in events or []:
         if ev.get("type") != "PushEvent":
             continue
         when = parse_iso(ev["created_at"])
         if last is None or when > last:
             last = when
-        if (now - when) <= timedelta(days=7):
+        if timedelta(0) <= now - when <= timedelta(days=7):
             pushes += 1
-    return {"pushes_7d": pushes, "last_push_at": last.strftime("%Y-%m-%dT%H:%M:%SZ") if last else None}
+        payload = ev.get("payload") or {}
+        commits = payload.get("commits") or []
+        recent.append({"repo": (ev.get("repo") or {}).get("name", ""),
+                       "at": ev.get("created_at"), "commit_count": len(commits),
+                       "message": (commits[-1].get("message", "")[:120] if commits else "")})
+    recent.sort(key=lambda x: x.get("at") or "", reverse=True)
+    return {"pushes_7d": pushes, "last_push_at": last.strftime("%Y-%m-%dT%H:%M:%SZ") if last else None,
+            "recent_pushes": recent[:5]}
+
+
+def recent_repositories(repos, limit=5, exclude=()):
+    """Return non-fork owned repositories ordered by their real pushed_at timestamp."""
+    excluded = {str(x).lower() for x in exclude}
+    rows = [r for r in repos if not r.get("fork") and not r.get("archived")
+            and r.get("name", "").lower() not in excluded and r.get("pushed_at")]
+    return sorted(rows, key=lambda r: r.get("pushed_at") or "", reverse=True)[:max(0, int(limit))]
 
 
 def own_repos(repos, exclude=()):
