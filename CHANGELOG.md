@@ -59,3 +59,29 @@ Version 3 turns Teddy into a real system: everything on the page is produced by 
 3. Actions tab → run **Teddy engine**, **Generate contribution snake**.
 4. Settings → Social preview → upload `assets/social-preview.png`.
 5. Update your bio and pin repos (`docs/DISCOVERABILITY.md`).
+
+## 5.0.0: "Reliable intelligence" (evidence over activity)
+
+### Reliability
+- Split daily repository intelligence from six-hour service patrol.
+- Corrected health classification: authentication/rate-limit responses are degraded, not healthy.
+- Added bounded incident counters, current-status filtering, and recovery transitions.
+- Application incidents now produce generic Actions warnings without falsely failing engine execution; detailed targets are omitted from public logs.
+- Push retries now fail explicitly when all attempts are exhausted.
+
+### Repository intelligence
+- Added a recent-repository feed based on GitHub's actual `pushed_at` timestamps.
+- Added recent public push-event summaries to the state model.
+- Renamed the misleading "projects built" metric to repository discoverability.
+- Added per-source freshness status and stale-data retention semantics.
+
+### Automation and presentation
+- Daily refresh commits only when verified data or generated output changes.
+- Six-hour patrol commits only meaningful incident/recovery state changes.
+- Updated workflow actions to Node 24-compatible major versions.
+- Preserved Teddy artwork and guestbook; removed the permanently sleeping footer pose.
+- Added this engineering plan and updated system documentation.
+
+### Guardrails
+- No synthetic commits, generated learning claims, or fabricated technology changes.
+- HTTP checks are explicitly documented as reachability checks, not proof of full business functionality.

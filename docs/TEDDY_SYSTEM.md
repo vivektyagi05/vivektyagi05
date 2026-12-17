@@ -1,87 +1,59 @@
-# The Teddy system
+# Teddy Engine 5.0
 
-Teddy began as a rubber-duck debugging buddy. He became a small system because each job below solves a real problem.
-If a feature does not solve a problem, it is not here.
+Teddy is a small GitHub intelligence and profile automation system. It keeps the existing Teddy artwork and guestbook, but separates repository refresh from service monitoring so one temporary outage cannot make the entire engine look broken.
 
-## Jobs
+## Automation jobs
 
-| Job | Problem | Mechanism |
-|---|---|---|
-| **Watcher** | Free-tier demos sleep or break, and visitors click dead links | `teddy/patrol.py` opens every URL in `teddy.config.json` every 6 hours and remembers when each last answered correctly |
-| **Mirror** | Third-party stat widgets die (an earlier version showed `402` errors) | `teddy/github.py` reads the GitHub API, `teddy/svg.py` draws the cards inside this repo |
-| **Curator** | A profile goes stale | Project cards, the project of the week and the stack are generated from `teddy.config.json` |
-| **Memory** | Bugs are fixed and the lessons are forgotten | `python -m teddy lesson` stores a lesson that appears on the profile |
-| **Host** | A profile is one-way | A GitHub issue form is sanitised by `teddy/guestbook.py` and rendered into the README |
+| Job | Schedule | Responsibility | Commit policy |
+|---|---|---|---|
+| Repository intelligence | Daily | Fetch GitHub profile, repositories, public push activity and optional LeetCode data; render README and SVG assets | Only when verified data or generated content changes |
+| Service patrol | Every 6 hours | Check configured demo URLs, retry temporary failures, track incident transitions and recovery | Only on a meaningful health-state transition or confirmed incident update |
+| CI | Pull requests and relevant pushes | Compile Python and run unit/regression tests | Read-only |
+| Guestbook | New issue + daily safety net | Sanitise and process guestbook entries | Only when a valid new entry is added |
 
-## Teddy is always in a good mood
+## Health semantics
 
-The public page only ever shows positive, factual states. The first matching rule wins (`teddy/mood.py`):
+- `2xx` and `3xx` responses are considered healthy by default. A demo may override accepted codes with `success_codes` in `teddy.config.json`.
+- `401`, `403`, and `429` are classified as degraded: the host answered, but the application is not considered healthy.
+- `4xx` other than the configured success codes, `5xx`, timeouts, DNS errors and TLS errors are not healthy.
+- Each check uses bounded retries. Consecutive failures are counted per patrol run, not per HTTP request.
+- A recovered `2xx`/`3xx` response clears the failure counter. The public board never advertises an app while its last persisted patrol status is not `up`; the displayed age is the duration since the last status transition, not the exact time of every successful poll.
+- A homepage check proves HTTP availability only. It does not prove database connectivity, authentication, AI generation, or other business workflows.
 
-| Mood | When |
-|---|---|
-| sleeping | it is night in India (22:00 to 05:00 IST) |
-| buzzing | 5 or more pushes in the last 7 days |
-| building (hard hat) | a push in the last 48 hours |
-| happy | everything else |
+## Data freshness
 
-There is no sad or worried state, and no streak counter. Effort is shown as **monthly output** and totals, which are fair
-to a normal life with busy weeks.
+GitHub and LeetCode sources are tracked independently in `data/state.json` under `sources`. If a fetch fails, Teddy keeps last-known-good values and marks that source `stale`; stale values are not described as freshly fetched. The snapshot timestamp changes only when source data or meaningful state changes, avoiding timestamp-only commits.
 
-## Problems stay private
+## Repository intelligence
 
-- The **public live-apps board** lists only apps that answered correctly within the last 7 days, with a "verified N hours ago" label.
-  An app that is temporarily down is simply not listed. Nothing red, nothing alarming.
-- When an app fails **two checks in a row**, `python -m teddy alerts` fails the Actions run with a warning.
-  GitHub emails the repository owner. That is the only place the problem appears.
-- A slow first load on free hosting counts as working. Any answer from the server (even a login page) counts as alive.
+The recent-repository table is selected from the GitHub API's actual `pushed_at` values. Forks, archived repositories, and the profile repository are excluded. Public push events may provide a short recent-activity feed; if GitHub does not return event data, Teddy does not invent activity.
 
-## Data flow
+The repository health score is a discoverability measure (description + at least three topics), not a count of projects built. The dashboard labels it accordingly.
 
-```mermaid
-flowchart TB
-  CRON["Actions schedule, every 6 h"] --> ENG["python -m teddy build"]
-  ENG --> A["github.py: user, repos, events, calendar"]
-  ENG --> B["patrol.py: live apps"]
-  ENG --> C["LeetCode (optional)"]
-  A --> ST[("data/state.json")]
-  B --> ST
-  C --> ST
-  ST --> R["render_all()"]
-  CFG[("teddy.config.json")] --> R
-  L[("data/lessons.json")] --> R
-  G[("data/guestbook.json")] --> R
-  R --> SV["assets/live: cards, stack, widgets"]
-  R --> RD["README blocks"]
-  B -. "2 failed checks" .-> AL["private alert email"]
-  ISS["Guestbook issue"] --> GBK["guestbook.py: sanitise"] --> G
-```
+## Learning records
 
-`render_all()` is a pure function of saved state, so `python -m teddy render` works offline and the tests can run it.
+`python -m teddy lesson` asks the owner to enter a real bug, root cause, and lesson. Teddy never invents learning milestones or changes technology claims automatically.
 
-## Guestbook security
+## Notifications and workflow status
 
-- Issue text is untrusted. The workflow never puts it into a shell; Python reads it through the API.
-- Text is reduced to letters, digits, combining marks, emoji and `. , ! ? ' - : ; ( )`.
-- Links, domains, mentions, `#refs`, HTML, markdown and table pipes cannot survive that filter.
-- Name max 30 characters, message max 200, one entry per GitHub user per 24 hours, last 50 kept.
-- Replies and closing the issue happen only after the commit is pushed, so no entry is lost.
+Service incidents are written as generic GitHub Actions warnings and a job summary. This repository is public, so target names, URLs, and detailed errors are intentionally omitted from workflow logs; the current implementation does not claim to provide a private notification channel. An application outage is a monitoring result, not an engine crash, so the alert command does not force a nonzero process exit. Python errors, test failures, and exhausted Git push retries still fail their respective jobs.
 
-## Concurrency
-
-All writing workflows share one concurrency group, so only one commits at a time. A guestbook run scans every open
-guestbook issue, so a cancelled run never loses an entry.
-
-## Run it
+## Run locally
 
 ```bash
-python -m unittest discover -s tests -v   # automated tests
-python -m teddy render                     # redraw from saved data, offline
-python -m teddy patrol                     # check the live apps from your machine
-python -m teddy lesson                     # add a lesson, the README updates
-GITHUB_TOKEN=... python -m teddy build     # full refresh (the token enables contribution data)
+python -m compileall -q teddy scripts
+python -m unittest discover -s tests -v
+python -m teddy render                 # offline render from saved state
+python -m teddy patrol                # check services without persisting
+python -m teddy patrol --persist      # persist incident/recovery transitions
+python -m teddy build --no-patrol     # refresh GitHub data without service checks
+python -m teddy lesson               # enter a real learning record
 ```
 
-## Change what the page shows
+## Security and reliability
 
-Edit **`teddy.config.json`** only: `projects` (cards), `demos` (live checks), `stack`, `aliases`, thresholds.
-No code changes needed.
+- Guestbook issue content is fetched through the GitHub API and sanitised before rendering; it is never interpolated into shell commands.
+- Workflow permissions are scoped to the required contents/issues operations.
+- Writers share a concurrency group to avoid racing README and state changes.
+- Push retries are bounded and explicitly fail if all attempts fail.
+- No commit is created when the staged content is unchanged.

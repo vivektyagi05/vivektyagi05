@@ -59,6 +59,28 @@
 
 <img src="assets/live/patrol.svg" width="100%" alt="Deployed apps that Teddy has verified as working." />
 
+## 🕒 Recently updated repositories
+
+<!-- teddy:recent-repositories:start -->
+| Repository | Primary language | Last push (UTC) | Description |
+|---|---|---|---|
+| [ledgerly digital khata](https://github.com/vivektyagi05/ledgerly-digital-khata) | TypeScript | 2026-12-15 | A secure digital khata and personal business ledger |
+| [CrowdSense](https://github.com/vivektyagi05/CrowdSense) | Python | 2026-12-13 | CrowdSense is a transit analytics platform for GTFS data ingestion, geospatial processing, crowd ... |
+| [PulseJam](https://github.com/vivektyagi05/Btech_ICP_3SA_IB_PS06) | JavaScript | 2026-12-06 | PulseJam is a real-time collaborative music listening platform featuring synchronized playback, s... |
+| [DSA in Java](https://github.com/vivektyagi05/LEET_CODE_QUESTIONS) | Java | 2026-11-29 | Best Question in Java. |
+| [MediCore HMS](https://github.com/vivektyagi05/MediCore-HMS) | JavaScript | 2026-11-13 | Modular Hospital Management System built with React, Express, MongoDB, and JWT. Designed with rol... |
+<!-- teddy:recent-repositories:end -->
+
+<sub>Sorted by GitHub's actual `pushed_at` timestamp. Forks and this profile repository are excluded.</sub>
+
+### Recent public push activity
+
+<!-- teddy:recent-activity:start -->
+_No recent public push events were returned by GitHub._
+<!-- teddy:recent-activity:end -->
+
+<sub>Based on public GitHub events; event history may be limited by GitHub's API.</sub>
+
 ## 🧰 Stack
 
 <img src="assets/live/stack.svg" width="100%" alt="My stack: Java and Python first, then JavaScript and TypeScript, Node.js, Express, Django, FastAPI, MongoDB, React and Docker. Spring Boot and system design are next." />
@@ -71,7 +93,7 @@
 |---|---|
 | **Design before code** | An architecture note for every flagship project: [docs/PROJECTS.md](docs/PROJECTS.md) |
 | **Test what matters** | The engine behind this page has automated tests and CI: [tests](tests/test_teddy.py) |
-| **Automate what repeats** | This profile refreshes itself every 6 hours with GitHub Actions: [how](docs/TEDDY_SYSTEM.md) |
+| **Automate what repeats** | Repository intelligence refreshes daily and service monitoring runs every 6 hours: [how](docs/TEDDY_SYSTEM.md) |
 | **Secure by default** | JWT and role-based access in my backends, sanitised user input here, CTF participant at IIT Jodhpur and IIT (BHU) CodeFest'26 |
 | **Learn from every bug** | A 5-question debugging routine: [Debug Teddy](docs/DEBUG_TEDDY.md) |
 
@@ -82,7 +104,7 @@
 
 ## 📊 Pulse
 
-<img src="assets/live/dashboard.svg" width="100%" alt="My numbers, drawn by my own code from the GitHub API: projects built, live apps, contributions, best streak, languages and monthly output." />
+<img src="assets/live/dashboard.svg" width="100%" alt="My numbers, drawn by my own code from the GitHub API: repository discoverability, verified live apps, contributions, best streak, languages and monthly output." />
 
 <a id="guestbook"></a>
 
@@ -96,7 +118,7 @@ _No signatures yet. Be the first to make Teddy smile 🧸_
 
 <div align="center">
 
-<img src="assets/footer.svg" width="100%" alt="A sleepy teddy bear says thanks for stopping by." />
+<img src="assets/footer.svg" width="100%" alt="Debug Teddy says thanks for stopping by." />
 
 <sub>Built from scratch. If it inspires you, make yours <i>yours</i>. A ⭐ is always appreciated. 🧸</sub>
 
