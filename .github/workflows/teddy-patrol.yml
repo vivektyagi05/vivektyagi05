@@ -1,0 +1,61 @@
+name: 🧸 Teddy service patrol
+
+on:
+  schedule:
+    - cron: "20 */6 * * *" # every six hours
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: teddy-writes
+  cancel-in-progress: false
+
+jobs:
+  patrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Validate engine before patrol can update the profile
+        run: |
+          python -m compileall -q teddy scripts
+          python -m unittest discover -s tests -q
+      - name: Run service patrol
+        run: python -m teddy patrol --persist
+      - name: Commit incident or recovery transitions only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "teddy-bot"
+          git config user.email "teddy-bot@users.noreply.github.com"
+          git add README.md assets/live data/state.json
+          if git diff --cached --quiet; then
+            echo "No service-state transition; no commit created."
+            exit 0
+          fi
+          git diff --cached --stat
+          git commit -m "chore(teddy): record service health transition"
+          pushed=false
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              pushed=true
+              break
+            fi
+            echo "Push attempt ${attempt} failed."
+            git rebase --abort || true
+            sleep $((attempt * 5))
+          done
+          if [[ "$pushed" != "true" ]]; then
+            echo "::error::Service patrol state could not be pushed after 3 attempts."
+            exit 1
+          fi
+      - name: Publish generic service warnings
+        if: always()
+        run: python -m teddy alerts
