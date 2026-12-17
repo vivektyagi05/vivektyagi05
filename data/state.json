@@ -11,7 +11,7 @@
       "html_url": "https://github.com/vivektyagi05/vivektyagi05",
       "description": "Backend Developer | Building scalable full-stack applications with Java, Node.js, React & MongoDB | Passionate about System Design & AI",
       "language": "Python",
-      "pushed_at": "2026-12-16T17:25:33Z",
+      "pushed_at": "2026-12-17T11:30:05Z",
       "fork": false,
       "stars": 0,
       "forks": 0,
@@ -591,14 +591,46 @@
       "archived": false
     }
   ],
-  "updated_at": "2026-12-17T00:21:59Z",
+  "updated_at": "2026-12-17T11:30:22Z",
   "activity": {
     "pushes_7d": 2,
-    "last_push_at": "2026-12-13T21:40:08Z"
+    "last_push_at": "2026-12-13T21:40:08Z",
+    "recent_pushes": [
+      {
+        "repo": "vivektyagi05/CrowdSense",
+        "at": "2026-12-13T21:40:08Z",
+        "commit_count": 0,
+        "message": ""
+      },
+      {
+        "repo": "vivektyagi05/vivektyagi05",
+        "at": "2026-12-11T17:38:00Z",
+        "commit_count": 0,
+        "message": ""
+      },
+      {
+        "repo": "vivektyagi05/vivektyagi05",
+        "at": "2026-12-08T17:58:35Z",
+        "commit_count": 0,
+        "message": ""
+      },
+      {
+        "repo": "vivektyagi05/vivektyagi05",
+        "at": "2026-12-07T18:18:32Z",
+        "commit_count": 0,
+        "message": ""
+      },
+      {
+        "repo": "vivektyagi05/Btech_ICP_3SA_IB_PS06",
+        "at": "2026-12-06T18:21:47Z",
+        "commit_count": 0,
+        "message": ""
+      }
+    ]
   },
   "calendar": {
-    "total": 494,
-    "current": 0,
+    "total": 501,
+    "current": 1,
     "longest": 8,
     "cells": [
       [
@@ -2443,8 +2475,8 @@
       ],
       [
         "2026-12-17",
-        0,
-        0
+        7,
+        1
       ]
     ]
   },
@@ -2503,5 +2535,25 @@
       "last_ok_at": null,
       "checked_at": "2026-12-17T00:21:59Z"
     }
-  ]
+  ],
+  "sources": {
+    "github_user": {
+      "status": "fresh"
+    },
+    "github_repositories": {
+      "status": "fresh",
+      "last_changed_at": "2026-12-17T11:30:22Z"
+    },
+    "github_activity": {
+      "status": "fresh",
+      "last_changed_at": "2026-12-17T11:30:22Z"
+    },
+    "github_contributions": {
+      "status": "fresh",
+      "last_changed_at": "2026-12-17T11:30:22Z"
+    },
+    "leetcode": {
+      "status": "fresh"
+    }
+  }
 }
