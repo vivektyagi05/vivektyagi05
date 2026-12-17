@@ -1,4 +1,5 @@
 import json, re, shutil, tempfile, unittest
+from unittest.mock import patch
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from xml.dom import minidom
@@ -92,7 +93,7 @@ class TeddyIsAlwaysHappy(unittest.TestCase):
 
 class Patrol(unittest.TestCase):
     def test_classify(self):
-        for code, expected in ((200, "up"), (302, "up"), (403, "up"), (429, "up"), (500, "down"), (404, "down")):
+        for code, expected in ((200, "up"), (302, "up"), (403, "degraded"), (429, "degraded"), (500, "down"), (404, "down")):
             self.assertEqual(patrol.classify(code), expected)
 
     def test_check_retries_then_recovers(self):
@@ -109,6 +110,7 @@ class Patrol(unittest.TestCase):
 
     def test_slow_first_load_still_counts_as_up(self):
         self.assertEqual(patrol.check("http://x", fetch=lambda u, t: (200, 40000), sleep=lambda s: None)["status"], "up")
+        self.assertEqual(patrol.check("http://x", fetch=lambda u, t: (429, 5), sleep=lambda s: None)["status"], "degraded")
 
     def test_run_tracks_failures_and_last_ok(self):
         def dead(url, timeout):
@@ -122,14 +124,18 @@ class Patrol(unittest.TestCase):
         two = patrol.run(demos, one, later, {"attempts": 1}, fetch=dead, sleep=lambda s: None)
         self.assertEqual((one[0]["fails"], two[0]["fails"]), (1, 2))
         self.assertEqual(two[0]["last_ok_at"], iso(NOW))          # remembers the last good moment
+        self.assertEqual(two[0]["fails"], 2)                      # cap at configured alert threshold
+        recovered = patrol.run(demos, two, later + timedelta(hours=6), {"attempts": 1, "down_after": 2},
+                               fetch=lambda u, t: (200, 90), sleep=lambda s: None)
+        self.assertEqual((recovered[0]["status"], recovered[0]["fails"]), ("up", 0))
 
-    def test_public_list_hides_trouble_but_private_alert_catches_it(self):
-        fresh = {"name": "A", "url": "u", "last_ok_at": iso(NOW - timedelta(hours=3)), "fails": 0}
-        failing_recently_ok = {"name": "B", "url": "u", "last_ok_at": iso(NOW - timedelta(hours=9)), "fails": 2, "error": "Timeout"}
+    def test_public_list_hides_trouble_and_alerts_track_threshold(self):
+        fresh = {"name": "A", "url": "u", "status": "up", "last_ok_at": iso(NOW - timedelta(hours=3)), "fails": 0}
+        failing_recently_ok = {"name": "B", "url": "u", "status": "down", "last_ok_at": iso(NOW - timedelta(hours=9)), "fails": 2, "error": "Timeout"}
         long_gone = {"name": "C", "url": "u", "last_ok_at": iso(NOW - timedelta(days=12)), "fails": 9, "error": "HTTP 500"}
         never = {"name": "D", "url": "u", "last_ok_at": None, "fails": 3, "error": "x"}
         shown = [p["name"] for p in engine.visible_demos([fresh, failing_recently_ok, long_gone, never], NOW, 7)]
-        self.assertEqual(shown, ["A", "B"])                        # still verified within 7 days
+        self.assertEqual(shown, ["A"])                             # never advertise a currently failing app
         self.assertEqual([a["name"] for a in engine.collect_alerts([fresh, failing_recently_ok, long_gone, never])], ["B", "C", "D"])
 
 
@@ -149,6 +155,24 @@ class GithubData(unittest.TestCase):
               {"type": "WatchEvent", "created_at": "2026-12-07T10:00:00Z"}]
         out = gh.summarize_events(ev, NOW)
         self.assertEqual((out["pushes_7d"], out["last_push_at"]), (1, "2026-12-06T10:00:00Z"))
+        self.assertEqual(len(out["recent_pushes"]), 2)
+
+    def test_recent_repositories_uses_real_push_time_and_excludes_forks(self):
+        rows = [
+            {"name": "old", "pushed_at": "2026-12-01T00:00:00Z", "fork": False},
+            {"name": "new", "pushed_at": "2026-12-06T00:00:00Z", "fork": False},
+            {"name": "fork", "pushed_at": "2026-12-07T00:00:00Z", "fork": True},
+            {"name": "profile", "pushed_at": "2026-12-08T00:00:00Z", "fork": False},
+        ]
+        result = gh.recent_repositories(rows, 5, exclude=("profile",))
+        self.assertEqual([r["name"] for r in result], ["new", "old"])
+        rendered = rd.render_recent_repositories("vivektyagi05", result)
+        self.assertIn("[new](https://github.com/vivektyagi05/new)", rendered)
+        self.assertNotIn("fork", rendered)
+        activity = rd.render_recent_activity("vivektyagi05", {"recent_pushes": [
+            {"repo": "vivektyagi05/new", "at": "2026-12-06T00:00:00Z", "commit_count": 2, "message": "Add [real](https://example.com) *feature*"}]})
+        self.assertIn("Add real feature", activity)
+        self.assertNotIn("https://example.com", activity)
 
     def test_leetcode_parser(self):
         ok = {"data": {"matchedUser": {"submitStatsGlobal": {"acSubmissionNum": [
@@ -235,6 +259,16 @@ class ProfilePage(unittest.TestCase):
 
 
 class FullBuild(unittest.TestCase):
+    def test_failed_source_is_marked_stale_without_erasing_last_good_data(self):
+        state = {"user": {"followers": 12}, "repos": [{"name": "known-good"}]}
+        with patch("teddy.engine.gh.get_user", side_effect=TimeoutError("GitHub unavailable")), \
+             patch("teddy.engine.gh.get_repos", side_effect=TimeoutError("GitHub unavailable")), \
+             patch("teddy.engine.gh.get_events", side_effect=TimeoutError("GitHub unavailable")):
+            engine.refresh_state({"user": "vivektyagi05"}, state, NOW, None, patrol=False, leetcode=False)
+        self.assertEqual(state["user"], {"followers": 12})
+        self.assertEqual(state["sources"]["github_user"]["status"], "stale")
+        self.assertIn("TimeoutError", state["sources"]["github_user"]["error"])
+
     def test_offline_build_and_lesson_loop(self):
         tmp = Path(tempfile.mkdtemp())
         try:
@@ -256,9 +290,24 @@ class FullBuild(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
+    def test_patrol_rebuilds_ignored_alert_file_on_every_run(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            (tmp / "data").mkdir()
+            cfg = {"demos": [], "patrol": {"down_after": 2}}
+            (tmp / "teddy.config.json").write_text(json.dumps(cfg), encoding="utf-8")
+            row = {"name": "Demo", "url": "https://example.com", "status": "down", "fails": 2, "error": "HTTP 503"}
+            (tmp / "data" / "state.json").write_text(json.dumps({"patrol": [row]}), encoding="utf-8")
+            with patch("teddy.engine.patrollib.run", return_value=[row]):
+                engine.patrol_only(tmp, now=NOW)
+            alerts = json.loads((tmp / "data" / ".alerts.json").read_text(encoding="utf-8"))
+            self.assertEqual(alerts[0]["name"], "Demo")
+        finally:
+            shutil.rmtree(tmp)
+
     def test_readme_has_every_block(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
-        for name in ("spotlight", "projects", "lessons", "guestbook"):
+        for name in ("spotlight", "projects", "recent-repositories", "recent-activity", "lessons", "guestbook"):
             self.assertIn(f"<!-- teddy:{name}:start -->", text)
             self.assertIn(f"<!-- teddy:{name}:end -->", text)
 
