@@ -55,7 +55,7 @@ def render_patrol(rows, now):
     n = max(len(rows), 1)
     h = 150 + n * 44
     inner = (f'<text x="32" y="46" font-family="{SANS}" font-size="22" font-weight="800" fill="#f9a8d4">Live apps</text>'
-             f'<text x="32" y="68" font-family="{SANS}" font-size="13.5" fill="#94a3b8">Opened and verified by Teddy. Free hosting can take about 30 seconds on the first visit.</text>'
+             f'<text x="32" y="68" font-family="{SANS}" font-size="13.5" fill="#94a3b8">Last recorded HTTP patrol status. A homepage check does not prove every app feature works.</text>'
              f'<line x1="32" y1="84" x2="968" y2="84" stroke="{BORDER}"/>')
     if not rows:
         inner += f'<text x="32" y="124" font-family="{SANS}" font-size="15" fill="#94a3b8">Teddy verifies the live apps every 6 hours and lists them here.</text>'
@@ -68,8 +68,8 @@ def render_patrol(rows, now):
                   f'<text x="66" y="{y + 17}" font-family="{FONT}" font-size="12" fill="#64748b">{xml(host[:70])}</text>'
                   f'<rect x="640" y="{y - 14}" width="62" height="26" rx="13" fill="#14532d"/>'
                   f'<text x="671" y="{y + 4}" text-anchor="middle" font-family="{FONT}" font-size="12.5" font-weight="700" fill="#86efac">LIVE</text>'
-                  f'<text x="724" y="{y + 4}" font-family="{FONT}" font-size="13" fill="#94a3b8">verified {xml(verified)}</text>')
-    inner += f'<text x="32" y="{h - 22}" font-family="{FONT}" font-size="11.5" fill="#64748b">last check {xml(ist_stamp(now))}</text>'
+                  f'<text x="724" y="{y + 4}" font-family="{FONT}" font-size="13" fill="#94a3b8">healthy since {xml(verified)}</text>')
+    inner += f'<text x="32" y="{h - 22}" font-family="{FONT}" font-size="11.5" fill="#64748b">profile data snapshot {xml(ist_stamp(now))}</text>'
     return _card(1000, h, inner)
 
 

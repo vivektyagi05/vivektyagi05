@@ -6,8 +6,7 @@ Rules (first match wins):
   building -> a push in the last 48 hours (hard hat on)
   happy    -> everything else
 
-Problems (a failing demo, a quiet week) are never shown on the public page. A failing demo is reported
-privately to the owner through GitHub Actions instead (see engine.collect_alerts).
+Problems (a failing demo, a quiet week) are never shown on the public page. A failing demo is reported through a generic GitHub Actions warning; detailed targets are omitted from public logs.
 """
 from __future__ import annotations
 

@@ -26,9 +26,10 @@ def main(argv=None):
     b.add_argument("--no-leetcode", action="store_true")
     b.add_argument("--offline", action="store_true", help="redraw from saved data only")
     sub.add_parser("render", help="redraw everything from saved data (no network)")
-    sub.add_parser("patrol", help="check the live demos and print the result")
+    patrol_parser = sub.add_parser("patrol", help="check the live demos and print the result")
+    patrol_parser.add_argument("--persist", action="store_true", help="persist incident transitions and refresh public status")
     sub.add_parser("lesson", help="write one lesson into the learning loop")
-    sub.add_parser("alerts", help="private owner alerts (exit 1 when a demo keeps failing)")
+    sub.add_parser("alerts", help="emit generic Actions warnings for confirmed service incidents")
     g = sub.add_parser("guestbook", help="process / answer guestbook issues (used by GitHub Actions)")
     g.add_argument("action", choices=["process", "reply"])
     args = p.parse_args(argv)
@@ -38,18 +39,28 @@ def main(argv=None):
     elif args.cmd == "render":
         engine.build(network=False)
     elif args.cmd == "patrol":
-        cfg = read_json(ROOT / "teddy.config.json", {})
-        for r in patrol.run(cfg["demos"], [], utcnow(), cfg.get("patrol", {})):
-            print(f"{r['status'].upper():5} {r['code'] or '-':>4} {str(r['ms'] or '-'):>6} ms  {r['name']}")
+        if args.persist:
+            rows = engine.patrol_only()
+        else:
+            cfg = read_json(ROOT / "teddy.config.json", {})
+            previous = read_json(ROOT / "data" / "state.json", {}).get("patrol", [])
+            rows = patrol.run(cfg.get("demos", []), previous, utcnow(), cfg.get("patrol", {}))
+        for r in rows:
+            print(f"{r['status'].upper():8} {r['code'] or '-':>4} {str(r['ms'] or '-'):>6} ms  {r['name']} (fails={r.get('fails', 0)})")
     elif args.cmd == "alerts":
         found = engine.alerts()
-        for a in found:
-            print(f"::warning title=Demo needs attention::{a['name']} failed {a['fails']} checks in a row ({a['error']}). {a['url']}")
+        if found:
+            count = len(found)
+            # This is a public repository: do not print target URLs or detailed incident data.
+            print(f"::warning title=Teddy service patrol::{count} configured service(s) crossed the failure threshold. Details omitted from public logs.")
         summary = os.environ.get("GITHUB_STEP_SUMMARY")
         if found and summary:
             with open(summary, "a", encoding="utf-8") as fh:
-                fh.write("### Teddy alert (private)\n" + "\n".join(f"- **{a['name']}** failed {a['fails']} checks: {a['error']}" for a in found) + "\n")
-        sys.exit(1 if found else 0)
+                fh.write("### Teddy service warning\n\n"
+                         f"{len(found)} configured service(s) crossed the failure threshold. "
+                         "Target names, URLs and error details are intentionally omitted because this repository is public.\n")
+        # A monitored application outage is an alert, not an engine execution failure.
+        sys.exit(0)
     elif args.cmd == "lesson":
         item = lessons.add_lesson(lessons.ask())
         engine.build(network=False)

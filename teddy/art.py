@@ -149,7 +149,7 @@ def footer():
 <text x="80" y="144" font-family="{FONT}" font-size="19" fill="#c7d2fe">learn in public · build for real · commit early</text>
 <text x="80" y="184" font-family="{FONT}" font-size="19" fill="#fde68a">Open to internships and collaboration.</text>
 {heart(640, 70, 0.55, "#f472b6", 3, 0)}{heart(700, 190, 0.4, "#93c5fd", 3.4, 0.8)}
-{teddy(900, 84, 0.95, asleep=True, bob=False, bow="#8b5cf6")}{zs}
+{teddy(900, 84, 0.95, mood="happy", bob=False, bow="#8b5cf6")}{zs}
 {paw(1060, 210, 1.2, "#a5b4fc", 0.5)}{paw(1110, 180, 1.0, "#fda4af", 0.5)}'''
     save("footer.svg", svg(1200, 260, inner, defs))
 
