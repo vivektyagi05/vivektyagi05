@@ -2,11 +2,15 @@ name: 🧸 Teddy engine
 
 on:
   schedule:
-    - cron: "20 */6 * * *"      # patrol every 6 hours
+    - cron: "20 3 * * *" # daily repository intelligence refresh (08:50 IST)
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["teddy.config.json", "teddy/**", "data/lessons.json"]
+    paths:
+      - "teddy.config.json"
+      - "teddy/**"
+      - "data/lessons.json"
+      - "README.md"
 
 permissions:
   contents: write
@@ -20,30 +24,48 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
-      - name: Run tests (a broken engine must never touch the profile)
-        run: python -m unittest discover -s tests -q
+      - name: Validate engine before touching generated files
+        run: |
+          python -m compileall -q teddy scripts
+          python -m unittest discover -s tests -v
 
-      - name: Teddy patrols, draws and updates the README
-        run: python -m teddy build
+      - name: Refresh verified GitHub intelligence and profile
+        run: python -m teddy build --no-patrol
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Commit changes
+      - name: Commit only meaningful changes
+        shell: bash
         run: |
+          set -euo pipefail
           git config user.name "teddy-bot"
           git config user.email "teddy-bot@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
-          git commit -m "🧸 teddy: patrol and refresh"
-          for i in 1 2 3; do git pull --rebase origin main && git push && break || sleep 5; done
-
-      # Private alert: if a live app keeps failing, this step fails the run and GitHub emails the owner.
-      # Nothing about the failure is shown on the public profile.
-      - name: Alert the owner (private)
-        run: python -m teddy alerts
+          git add README.md assets/live docs/REPO_HEALTH.md data/state.json
+          if git diff --cached --quiet; then
+            echo "No meaningful repository/profile change; no commit created."
+            exit 0
+          fi
+          git diff --cached --stat
+          git commit -m "chore(teddy): refresh verified repository intelligence"
+          pushed=false
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              pushed=true
+              break
+            fi
+            echo "Push attempt ${attempt} failed."
+            git rebase --abort || true
+            sleep $((attempt * 5))
+          done
+          if [[ "$pushed" != "true" ]]; then
+            echo "::error::Teddy changes could not be pushed after 3 attempts."
+            exit 1
+          fi

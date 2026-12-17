@@ -4,7 +4,14 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths: ["teddy/**", "tests/**", "README.md", "assets/**"]
+    paths:
+      - "teddy/**"
+      - "tests/**"
+      - "README.md"
+      - "assets/**"
+      - "teddy.config.json"
+      - "docs/**"
+      - ".github/workflows/**"
 
 permissions:
   contents: read
@@ -13,9 +20,11 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: python -m compileall -q teddy scripts
-      - run: python -m unittest discover -s tests -v
+      - name: Compile Python modules
+        run: python -m compileall -q teddy scripts
+      - name: Run unit and regression tests
+        run: python -m unittest discover -s tests -v
