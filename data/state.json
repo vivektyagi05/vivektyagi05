@@ -11,12 +11,38 @@
       "html_url": "https://github.com/vivektyagi05/vivektyagi05",
       "description": "Backend Developer | Building scalable full-stack applications with Java, Node.js, React & MongoDB | Passionate about System Design & AI",
       "language": "Python",
-      "pushed_at": "2026-12-18T05:27:36Z",
+      "pushed_at": "2026-12-19T05:16:58Z",
       "fork": false,
       "stars": 0,
       "forks": 0,
       "topics": [],
       "homepage": "",
+      "archived": false
+    },
+    {
+      "name": "MediCore-HMS",
+      "html_url": "https://github.com/vivektyagi05/MediCore-HMS",
+      "description": "Modular Hospital Management System built with React, Express, MongoDB, and JWT. Designed with role-based access control, scalable architecture, and healthcare workflow management.",
+      "language": "JavaScript",
+      "pushed_at": "2026-12-18T18:18:24Z",
+      "fork": false,
+      "stars": 1,
+      "forks": 0,
+      "topics": [
+        "express",
+        "full-stack",
+        "healthcare",
+        "hospital-management-system",
+        "jwt-authentication",
+        "mongodb",
+        "nodejs",
+        "rbac",
+        "react",
+        "rest-api",
+        "tailwindcss",
+        "vite"
+      ],
+      "homepage": "https://medi-core-hms-delta.vercel.app/",
       "archived": false
     },
     {
@@ -92,32 +118,6 @@
       "forks": 0,
       "topics": [],
       "homepage": "",
-      "archived": false
-    },
-    {
-      "name": "MediCore-HMS",
-      "html_url": "https://github.com/vivektyagi05/MediCore-HMS",
-      "description": "Modular Hospital Management System built with React, Express, MongoDB, and JWT. Designed with role-based access control, scalable architecture, and healthcare workflow management.",
-      "language": "JavaScript",
-      "pushed_at": "2026-11-13T16:44:49Z",
-      "fork": false,
-      "stars": 1,
-      "forks": 0,
-      "topics": [
-        "express",
-        "full-stack",
-        "healthcare",
-        "hospital-management-system",
-        "jwt-authentication",
-        "mongodb",
-        "nodejs",
-        "rbac",
-        "react",
-        "rest-api",
-        "tailwindcss",
-        "vite"
-      ],
-      "homepage": "https://medi-core-hms-delta.vercel.app/",
       "archived": false
     },
     {
@@ -591,11 +591,17 @@
       "archived": false
     }
   ],
-  "updated_at": "2026-12-19T05:16:48Z",
+  "updated_at": "2026-12-19T09:27:02Z",
   "activity": {
     "pushes_7d": 2,
-    "last_push_at": "2026-12-13T21:40:08Z",
+    "last_push_at": "2026-12-18T17:27:20Z",
     "recent_pushes": [
+      {
+        "repo": "vivektyagi05/MediCore-HMS",
+        "at": "2026-12-18T17:27:20Z",
+        "commit_count": 0,
+        "message": ""
+      },
       {
         "repo": "vivektyagi05/CrowdSense",
         "at": "2026-12-13T21:40:08Z",
@@ -619,18 +625,12 @@
         "at": "2026-12-07T18:18:32Z",
         "commit_count": 0,
         "message": ""
-      },
-      {
-        "repo": "vivektyagi05/Btech_ICP_3SA_IB_PS06",
-        "at": "2026-12-06T18:21:47Z",
-        "commit_count": 0,
-        "message": ""
       }
     ]
   },
   "calendar": {
-    "total": 501,
-    "current": 1,
+    "total": 532,
+    "current": 2,
     "longest": 8,
     "cells": [
       [
@@ -2480,6 +2480,11 @@
       ],
       [
         "2026-12-18",
+        31,
+        2
+      ],
+      [
+        "2026-12-19",
         0,
         0
       ]
@@ -2547,15 +2552,15 @@
     },
     "github_repositories": {
       "status": "fresh",
-      "last_changed_at": "2026-12-18T09:52:03Z"
+      "last_changed_at": "2026-12-19T09:27:02Z"
     },
     "github_activity": {
       "status": "fresh",
-      "last_changed_at": "2026-12-17T11:30:22Z"
+      "last_changed_at": "2026-12-19T09:27:02Z"
     },
     "github_contributions": {
       "status": "fresh",
-      "last_changed_at": "2026-12-18T09:52:03Z"
+      "last_changed_at": "2026-12-19T09:27:02Z"
     },
     "leetcode": {
       "status": "fresh"
