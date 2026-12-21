@@ -40,7 +40,7 @@
 ## 🛠️ Projects
 
 <!-- teddy:spotlight:start -->
-> ⭐ **Project of the week: SmartAttend AI.** Attendance platform with a separate face-recognition service. [Code](https://github.com/vivektyagi05/SmartAttend-AI)
+> ⭐ **Project of the week: PulseJam.** Real-time listening rooms with synchronized playback and shared queues. [Code](https://github.com/vivektyagi05/Btech_ICP_3SA_IB_PS06)
 <!-- teddy:spotlight:end -->
 
 <!-- teddy:projects:start -->
