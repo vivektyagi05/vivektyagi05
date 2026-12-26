@@ -64,9 +64,9 @@
 <!-- teddy:recent-repositories:start -->
 | Repository | Primary language | Last push (UTC) | Description |
 |---|---|---|---|
+| [CrowdSense](https://github.com/vivektyagi05/CrowdSense) | Python | 2026-12-25 | CrowdSense is a transit analytics platform for GTFS data ingestion, geospatial processing, crowd ... |
 | [MediCore HMS](https://github.com/vivektyagi05/MediCore-HMS) | JavaScript | 2026-12-18 | Modular Hospital Management System built with React, Express, MongoDB, and JWT. Designed with rol... |
 | [ledgerly digital khata](https://github.com/vivektyagi05/ledgerly-digital-khata) | TypeScript | 2026-12-15 | A secure digital khata and personal business ledger |
-| [CrowdSense](https://github.com/vivektyagi05/CrowdSense) | Python | 2026-12-13 | CrowdSense is a transit analytics platform for GTFS data ingestion, geospatial processing, crowd ... |
 | [PulseJam](https://github.com/vivektyagi05/Btech_ICP_3SA_IB_PS06) | JavaScript | 2026-12-06 | PulseJam is a real-time collaborative music listening platform featuring synchronized playback, s... |
 | [DSA in Java](https://github.com/vivektyagi05/LEET_CODE_QUESTIONS) | Java | 2026-11-29 | Best Question in Java. |
 <!-- teddy:recent-repositories:end -->
@@ -78,11 +78,11 @@
 <!-- teddy:recent-activity:start -->
 | Repository | Date (UTC) | Commits in event | Latest event message |
 |---|---|---:|---|
+| [CrowdSense](https://github.com/vivektyagi05/CrowdSense) | 2026-12-25 | 0 | Push event |
 | [MediCore-HMS](https://github.com/vivektyagi05/MediCore-HMS) | 2026-12-18 | 0 | Push event |
 | [MediCore-HMS](https://github.com/vivektyagi05/MediCore-HMS) | 2026-12-18 | 0 | Push event |
 | [MediCore-HMS](https://github.com/vivektyagi05/MediCore-HMS) | 2026-12-18 | 0 | Push event |
 | [CrowdSense](https://github.com/vivektyagi05/CrowdSense) | 2026-12-13 | 0 | Push event |
-| [vivektyagi05](https://github.com/vivektyagi05/vivektyagi05) | 2026-12-11 | 0 | Push event |
 <!-- teddy:recent-activity:end -->
 
 <sub>Based on public GitHub events; event history may be limited by GitHub's API.</sub>

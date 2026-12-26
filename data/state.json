@@ -11,12 +11,37 @@
       "html_url": "https://github.com/vivektyagi05/vivektyagi05",
       "description": "Backend Developer | Building scalable full-stack applications with Java, Node.js, React & MongoDB | Passionate about System Design & AI",
       "language": "Python",
-      "pushed_at": "2026-12-25T06:05:41Z",
+      "pushed_at": "2026-12-26T05:56:53Z",
       "fork": false,
       "stars": 0,
       "forks": 0,
       "topics": [],
       "homepage": "",
+      "archived": false
+    },
+    {
+      "name": "CrowdSense",
+      "html_url": "https://github.com/vivektyagi05/CrowdSense",
+      "description": "CrowdSense is a transit analytics platform for GTFS data ingestion, geospatial processing, crowd monitoring, route analysis, and public transport insights.",
+      "language": "Python",
+      "pushed_at": "2026-12-25T15:08:46Z",
+      "fork": false,
+      "stars": 0,
+      "forks": 0,
+      "topics": [
+        "crowd-monitoring",
+        "data-analytics",
+        "fastapi",
+        "geospatial",
+        "gis",
+        "gtfs",
+        "public-transport",
+        "python",
+        "react",
+        "transit",
+        "transportation"
+      ],
+      "homepage": "https://crowd-sense-silk.vercel.app",
       "archived": false
     },
     {
@@ -56,31 +81,6 @@
       "forks": 0,
       "topics": [],
       "homepage": "https://ledgerly-digital-khata.vercel.app",
-      "archived": false
-    },
-    {
-      "name": "CrowdSense",
-      "html_url": "https://github.com/vivektyagi05/CrowdSense",
-      "description": "CrowdSense is a transit analytics platform for GTFS data ingestion, geospatial processing, crowd monitoring, route analysis, and public transport insights.",
-      "language": "Python",
-      "pushed_at": "2026-12-13T21:44:09Z",
-      "fork": false,
-      "stars": 0,
-      "forks": 0,
-      "topics": [
-        "crowd-monitoring",
-        "data-analytics",
-        "fastapi",
-        "geospatial",
-        "gis",
-        "gtfs",
-        "public-transport",
-        "python",
-        "react",
-        "transit",
-        "transportation"
-      ],
-      "homepage": "",
       "archived": false
     },
     {
@@ -591,11 +591,17 @@
       "archived": false
     }
   ],
-  "updated_at": "2026-12-26T05:56:44Z",
+  "updated_at": "2026-12-26T10:21:16Z",
   "activity": {
-    "pushes_7d": 3,
-    "last_push_at": "2026-12-18T18:18:25Z",
+    "pushes_7d": 1,
+    "last_push_at": "2026-12-25T15:08:47Z",
     "recent_pushes": [
+      {
+        "repo": "vivektyagi05/CrowdSense",
+        "at": "2026-12-25T15:08:47Z",
+        "commit_count": 0,
+        "message": ""
+      },
       {
         "repo": "vivektyagi05/MediCore-HMS",
         "at": "2026-12-18T18:18:25Z",
@@ -619,18 +625,12 @@
         "at": "2026-12-13T21:40:08Z",
         "commit_count": 0,
         "message": ""
-      },
-      {
-        "repo": "vivektyagi05/vivektyagi05",
-        "at": "2026-12-11T17:38:00Z",
-        "commit_count": 0,
-        "message": ""
       }
     ]
   },
   "calendar": {
-    "total": 530,
-    "current": 0,
+    "total": 541,
+    "current": 1,
     "longest": 8,
     "cells": [
       [
@@ -2480,6 +2480,11 @@
       ],
       [
         "2026-12-25",
+        11,
+        1
+      ],
+      [
+        "2026-12-26",
         0,
         0
       ]
@@ -2547,15 +2552,15 @@
     },
     "github_repositories": {
       "status": "fresh",
-      "last_changed_at": "2026-12-25T10:51:10Z"
+      "last_changed_at": "2026-12-26T10:21:16Z"
     },
     "github_activity": {
       "status": "fresh",
-      "last_changed_at": "2026-12-21T10:54:36Z"
+      "last_changed_at": "2026-12-26T10:21:16Z"
     },
     "github_contributions": {
       "status": "fresh",
-      "last_changed_at": "2026-12-25T10:51:10Z"
+      "last_changed_at": "2026-12-26T10:21:16Z"
     },
     "leetcode": {
       "status": "fresh"
