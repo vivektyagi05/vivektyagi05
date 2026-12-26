@@ -591,7 +591,7 @@
       "archived": false
     }
   ],
-  "updated_at": "2026-12-25T22:58:15Z",
+  "updated_at": "2026-12-26T05:56:44Z",
   "activity": {
     "pushes_7d": 3,
     "last_push_at": "2026-12-18T18:18:25Z",
@@ -2498,7 +2498,7 @@
       "url": "https://medi-core-hms-delta.vercel.app/",
       "status": "up",
       "code": 200,
-      "ms": 141,
+      "ms": 129,
       "error": "",
       "fails": 0,
       "last_ok_at": "2026-12-17T00:21:59Z",
@@ -2510,7 +2510,7 @@
       "url": "https://ai-news-intelligence-platform-ur8l.vercel.app/",
       "status": "up",
       "code": 200,
-      "ms": 44,
+      "ms": 231,
       "error": "",
       "fails": 0,
       "last_ok_at": "2026-12-17T00:21:59Z",
@@ -2520,13 +2520,13 @@
       "name": "AI Generator",
       "repo": "Ai_Generator",
       "url": "https://ai-generator-k573.onrender.com/home/",
-      "status": "down",
-      "code": 503,
-      "ms": 114,
-      "error": "HTTP 503",
-      "fails": 2,
-      "last_ok_at": null,
-      "checked_at": "2026-12-17T17:56:07Z"
+      "status": "up",
+      "code": 200,
+      "ms": 2686,
+      "error": "",
+      "fails": 0,
+      "last_ok_at": "2026-12-26T05:56:44Z",
+      "checked_at": "2026-12-26T05:56:44Z"
     },
     {
       "name": "DocChecker AI",
@@ -2534,7 +2534,7 @@
       "url": "https://docchecker-ai.onrender.com/",
       "status": "down",
       "code": 503,
-      "ms": 125,
+      "ms": 124,
       "error": "HTTP 503",
       "fails": 2,
       "last_ok_at": null,
