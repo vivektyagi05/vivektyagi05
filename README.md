@@ -40,7 +40,7 @@
 ## 🛠️ Projects
 
 <!-- teddy:spotlight:start -->
-> ⭐ **Project of the week: PulseJam.** Real-time listening rooms with synchronized playback and shared queues. [Code](https://github.com/vivektyagi05/Btech_ICP_3SA_IB_PS06)
+> ⭐ **Project of the week: CrowdSense.** Transit analytics: GTFS ingestion, geospatial processing and crowd-aware routes. [Code](https://github.com/vivektyagi05/CrowdSense)
 <!-- teddy:spotlight:end -->
 
 <!-- teddy:projects:start -->
