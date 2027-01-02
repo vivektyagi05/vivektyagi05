@@ -50,7 +50,7 @@ jobs:
           set -euo pipefail
           git config user.name "Vivek Kumar"
           git config user.email "185585908+vivektyagi05@users.noreply.github.com"
-          git add README.md assets/live docs/REPO_HEALTH.md data/state.json
+          git add README.md assets/live docs/REPO_HEALTH.md docs/INCIDENTS.md data/state.json
           if git diff --cached --quiet; then
             echo "No meaningful repository/profile change; no commit created."
             exit 0
