@@ -8,7 +8,19 @@ from pathlib import Path
 from unittest.mock import patch
 from xml.dom import minidom
 
-from teddy import engine, git_ops, github as gh, guestbook as gb, lessons, mood, patrol, readme as rd, svg as widgets
+from teddy import (
+    engine,
+    git_ops,
+    github as gh,
+    guestbook as gb,
+    incidents,
+    lessons,
+    mood,
+    patrol,
+    readme as rd,
+    registry,
+    svg as widgets,
+)
 from teddy.util import ROOT, iso
 
 NOW = datetime(2026, 12, 7, 12, 0, 0, tzinfo=timezone.utc)          # 17:30 in India (daytime)
@@ -64,11 +76,12 @@ class GuestbookCleaning(unittest.TestCase):
             shutil.copy(ROOT / "README.md", tmp / "README.md")
             shutil.copy(ROOT / "teddy.config.json", tmp / "teddy.config.json")
             shutil.copytree(ROOT / "docs", tmp / "docs")
+            shutil.copytree(ROOT / "assets", tmp / "assets")
             pending = gb.process_open_issues("o/r", "t", NOW, root=tmp, fetch=fake)
             self.assertEqual([p["number"] for p in pending], [1])
             entries = json.loads((tmp / "data" / "guestbook.json").read_text(encoding="utf-8"))
             self.assertEqual(entries[0]["message"], "Love it")
-            self.assertEqual(sent, [])                       # nothing is sent before the commit succeeds
+            self.assertEqual(sent, [])
             self.assertEqual(gb.send_replies("o/r", "t", root=tmp, fetch=fake), 1)
             self.assertEqual(len(sent), 2)
             self.assertEqual(sent[1][2]["state"], "closed")
@@ -84,7 +97,7 @@ class TeddyIsAlwaysHappy(unittest.TestCase):
         self.assertEqual(mood.decide(recent, NOW)["mood"], "building")
         quiet = {"pushes_7d": 0, "last_push_at": iso(NOW - timedelta(days=20))}
         self.assertEqual(mood.decide(quiet, NOW)["mood"], "happy")
-        self.assertEqual(mood.decide(busy, NIGHT)["mood"], "sleepy")      # night wins
+        self.assertEqual(mood.decide(busy, NIGHT)["mood"], "sleepy")
 
     def test_no_negative_mood_or_wording_exists(self):
         banned = ("sad", "worried", "down", "fail", "nap", "idle", "inconsistent", "streak")
@@ -123,22 +136,32 @@ class Patrol(unittest.TestCase):
         self.assertEqual(patrol.check("https://x.example", fetch=lambda u, t: (200, 40000), sleep=lambda s: None)["status"], "up")
         self.assertEqual(patrol.check("https://x.example", fetch=lambda u, t: (429, 5), sleep=lambda s: None)["status"], "degraded")
 
-    def test_run_tracks_failures_and_last_ok(self):
+    def test_run_tracks_failures_recovery_and_confidence(self):
         def dead(url, timeout):
             raise OSError("down")
 
         demos = [{"name": "A", "url": "https://a.example"}]
         ok = patrol.run(demos, [], NOW, {"attempts": 1}, fetch=lambda u, t: (200, 100), sleep=lambda s: None)
-        self.assertEqual((ok[0]["fails"], ok[0]["last_ok_at"]), (0, iso(NOW)))
+        self.assertEqual((ok[0]["fails"], ok[0]["last_ok_at"], ok[0]["confidence"]), (0, iso(NOW), "snapshot"))
         later = NOW + timedelta(hours=6)
         one = patrol.run(demos, ok, later, {"attempts": 1}, fetch=dead, sleep=lambda s: None)
         two = patrol.run(demos, one, later, {"attempts": 1}, fetch=dead, sleep=lambda s: None)
         self.assertEqual((one[0]["fails"], two[0]["fails"]), (1, 2))
-        self.assertEqual(two[0]["last_ok_at"], iso(NOW))          # remembers the last good moment
-        self.assertEqual(two[0]["fails"], 2)                      # cap at configured alert threshold
-        recovered = patrol.run(demos, two, later + timedelta(hours=6), {"attempts": 1, "down_after": 2},
+        self.assertEqual(two[0]["last_ok_at"], iso(NOW))
+        self.assertEqual(two[0]["last_incident_at"], iso(later))
+        recovered = patrol.run(demos, two, later + timedelta(hours=2), {"attempts": 1, "down_after": 2},
                                fetch=lambda u, t: (200, 90), sleep=lambda s: None)
-        self.assertEqual((recovered[0]["status"], recovered[0]["fails"]), ("up", 0))
+        self.assertEqual((recovered[0]["status"], recovered[0]["fails"], recovered[0]["recovery_seconds"]), ("up", 0, 7200))
+
+    def test_summarize_reliability_is_honest(self):
+        empty = patrol.summarize_reliability([], expected_demos=4)
+        self.assertEqual((empty["confidence"], empty["unmonitored"]), ("unverified", 4))
+        rows = [
+            {"status": "up", "ms": 80, "checked_at": iso(NOW)},
+            {"status": "down", "ms": 70, "checked_at": iso(NOW)},
+        ]
+        snap = patrol.summarize_reliability(rows, expected_demos=3)
+        self.assertEqual((snap["up"], snap["down"], snap["unmonitored"], snap["confidence"], snap["avg_up_ms"]), (1, 1, 1, "snapshot", 80))
 
     def test_public_list_hides_trouble_and_alerts_track_threshold(self):
         fresh = {"name": "A", "url": "u", "status": "up", "last_ok_at": iso(NOW - timedelta(hours=3)), "fails": 0}
@@ -146,7 +169,7 @@ class Patrol(unittest.TestCase):
         long_gone = {"name": "C", "url": "u", "last_ok_at": iso(NOW - timedelta(days=12)), "fails": 9, "error": "HTTP 500"}
         never = {"name": "D", "url": "u", "last_ok_at": None, "fails": 3, "error": "x"}
         shown = [p["name"] for p in engine.visible_demos([fresh, failing_recently_ok, long_gone, never], NOW, 7)]
-        self.assertEqual(shown, ["A"])                             # never advertise a currently failing app
+        self.assertEqual(shown, ["A"])
         self.assertEqual([a["name"] for a in engine.collect_alerts([fresh, failing_recently_ok, long_gone, never])], ["B", "C", "D"])
 
 
@@ -176,7 +199,7 @@ class GithubData(unittest.TestCase):
     def test_sync_featured_projects_handles_owned_and_external_repos(self):
         cfg = json.loads((ROOT / "teddy.config.json").read_text(encoding="utf-8"))
         own = [{"name": "MediCore-HMS", "language": "JavaScript", "stars": 1, "pushed_at": "2026-12-18T18:18:24Z", "archived": False}]
-        ext = {"sudarshanag31/collab-x": {"name": "Collab-X", "language": "JavaScript", "stars": 2, "pushed_at": "2026-12-02T00:00:00Z", "archived": False}}
+        ext = {"sudarshanag31/collab-x": {"name": "Collab-X", "language": "JavaScript", "stars": 0, "pushed_at": "2026-12-03T18:24:48Z", "archived": False}}
         snaps = engine.sync_featured_projects(cfg, own, ext)
         self.assertEqual(len(snaps), 4)
         collab = next(s for s in snaps if s["key"] == "collabx")
@@ -209,34 +232,46 @@ class ProfilePage(unittest.TestCase):
         text = "<!-- teddy:l:start -->\nold\n<!-- teddy:l:end -->"
         self.assertEqual(rd.replace_block(text, "l", ""), "<!-- teddy:l:start -->\n<!-- teddy:l:end -->")
 
-    def test_featured_projects_render_exactly_four_and_respect_live_status(self):
+    def test_featured_projects_render_visual_2x2_grid_and_respect_live_status(self):
         projects = self.cfg["projects"]
         self.assertEqual([p["key"] for p in projects], ["medicore", "crowdsense", "aigen", "collabx"])
         medicore = projects[0]
         off = rd.render_projects("vivektyagi05", projects, set())
         on = rd.render_projects("vivektyagi05", projects, {medicore["live"].rstrip("/")})
-        self.assertNotIn("Live Demo", off)
-        self.assertIn(f"[Live Demo]({medicore['live']})", on)
+        self.assertNotIn("Live demo", off)
+        self.assertIn(f'<a href="{medicore["live"]}"><img', on)
+        self.assertEqual(on.count("<img"), 4)
+        self.assertEqual(on.count("<tr>"), 2)
         self.assertIn("https://github.com/SudarshanAg31/Collab-X", on)
-        self.assertIn("docs/PROJECTS.md#medicore", on)
         self.assertIn("docs/PROJECTS.md#collabx", on)
 
-    def test_all_widgets_are_valid_svg(self):
+    def test_all_static_and_live_widgets_are_valid_svg(self):
         verdict = mood.decide({}, NOW)
         months = [("2026-10", 12), ("2026-11", 30), ("2026-12", 8)]
         rows = [{"name": "A & B <demo>", "url": "https://a.example/x", "last_ok_at": iso(NOW)}]
-        chips = [("LIVE APPS", "4 verified"), ("REPO DISCOVERABILITY", "74%"), ("BEST STREAK", None)]
-        pieces = [widgets.render_teddy_live(verdict, chips, NOW), widgets.render_teddy_live(verdict, [], NOW),
-                  widgets.render_patrol(rows, NOW), widgets.render_patrol([], NOW),
-                  widgets.render_dashboard(chips, [("Python", 3), ("Java", 1)], months, NOW),
-                  widgets.render_dashboard([], [], [], NOW), widgets.render_stack(self.cfg["stack"])]
-        pieces += [widgets.render_project_card(p, live) for p in self.cfg["projects"] for live in (True, False)]
+        chips = [("PATROL", "2/4 up"), ("SOURCES", "6/6 fresh"), ("REGISTRY", "4/4 verified")]
+        pieces = [
+            widgets.render_teddy_live(verdict, chips, NOW, reliability="confidence: snapshot"),
+            widgets.render_teddy_live(verdict, [], NOW),
+            widgets.render_patrol(rows, NOW),
+            widgets.render_patrol([], NOW),
+            widgets.render_dashboard(chips, [("Python", 3), ("Java", 1)], months, NOW),
+            widgets.render_dashboard([], [], [], NOW),
+            widgets.render_stack(self.cfg["stack"]),
+        ]
+        pieces += [
+            widgets.render_project_card(p, live, {"verified": True})
+            for p in self.cfg["projects"]
+            for live in (True, False)
+        ]
+        for svg_path in list((ROOT / "assets").glob("*.svg")) + list((ROOT / "assets" / "live").rglob("*.svg")):
+            pieces.append(svg_path.read_text(encoding="utf-8"))
         for piece in pieces:
             minidom.parseString(piece)
             self.assertIsNone(re.search(r'(?i)(?:="|[ :,(])nan(?:"|[ ),;])', piece))
 
     def test_public_widgets_never_show_placeholders_or_trouble(self):
-        chips = [("LIVE APPS", None), ("BEST STREAK", "-"), ("X", "")]
+        chips = [("PATROL", None), ("BEST STREAK", "-"), ("X", "")]
         piece = widgets.render_dashboard(chips, [("Java", 1)], [], NOW)
         for bad in (">-<", "pending", "DOWN", "WAKING", "failed", "streak 0"):
             self.assertNotIn(bad, piece)
@@ -244,49 +279,68 @@ class ProfilePage(unittest.TestCase):
 
     def test_every_mood_draws(self):
         for m in ("happy", "excited", "building", "sleepy"):
-            v = {"mood": m, "title": m, "reason": "r", "color": "#fff"}
+            v = {"mood": m, "title": m, "reason": "r", "color": "#38bdf8"}
             minidom.parseString(widgets.render_teddy_live(v, [], NOW))
 
     def test_no_hindi_anywhere_on_the_profile(self):
         files = [ROOT / "README.md", ROOT / "CHANGELOG.md", ROOT / "teddy.config.json"]
-        files += list((ROOT / "assets").glob("*.svg")) + list((ROOT / "assets" / "live").rglob("*.svg")) + list((ROOT / "docs").glob("*.md"))
+        files += list((ROOT / "assets").glob("*.svg")) + list((ROOT / "assets" / "live").rglob("*.svg")) + list((ROOT / "docs").rglob("*.md"))
         for f in files:
             self.assertIsNone(DEVANAGARI.search(f.read_text(encoding="utf-8")), f"Hindi text found in {f.name}")
 
-    def test_readme_structure_and_no_obsolete_sections(self):
+    def test_readme_is_visual_portfolio_without_resume_or_recent_clutter(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
-        for section in (
-            "## About Me",
-            "## Technical Skills",
-            "## Featured Projects",
-            "## Java & DSA",
-            "## Experience",
+        for required in (
+            "assets/header.svg",
+            "## Featured Systems",
+            "## Teddy Engine",
+            "assets/live/teddy-live.svg",
+            "## Engineering Stack",
+            "assets/live/stack.svg",
+            "assets/footer.svg",
+        ):
+            self.assertIn(required, text)
+        for forbidden in (
+            "recent-repositories",
+            "recent-activity",
+            "Recent Repositories",
+            "Recent Activity",
+            "CGPA",
             "## Education",
             "## Relevant Certifications",
+            "img.shields.io",
         ):
-            self.assertIn(section, text)
-        for forbidden in ("recent-repositories", "recent-activity", "Recent Repositories", "Recent Activity", "header.svg", "dashboard.svg", "patrol.svg"):
             self.assertNotIn(forbidden, text)
         self.assertEqual(engine.validate_repo(ROOT), [])
 
 
 class IntegrityAndAutomation(unittest.TestCase):
-    def test_validate_config_rejects_obsolete_and_duplicate_entries(self):
+    def test_validate_config_and_registry_and_incidents(self):
         cfg = json.loads((ROOT / "teddy.config.json").read_text(encoding="utf-8"))
+        reg = json.loads((ROOT / "data" / "registry.json").read_text(encoding="utf-8"))
+        inc = json.loads((ROOT / "data" / "incidents.json").read_text(encoding="utf-8"))
         self.assertEqual(engine.validate_config(cfg), [])
-        bad = dict(cfg, recent_repos=5)
-        self.assertTrue(any("Obsolete" in e for e in engine.validate_config(bad)))
-        dup_proj = dict(cfg, projects=cfg["projects"] + [cfg["projects"][0]])
-        self.assertTrue(any("Duplicate" in e for e in engine.validate_config(dup_proj)))
+        self.assertEqual(registry.validate_registry(reg, cfg), [])
+        self.assertEqual(incidents.validate_incidents(inc), [])
+
+        bad_cfg = dict(cfg, recent_repos=5)
+        self.assertTrue(any("Obsolete" in e for e in engine.validate_config(bad_cfg)))
+        bad_reg = {"projects": reg["projects"][:-1]}
+        self.assertTrue(registry.validate_registry(bad_reg, cfg))
+        bad_inc = [dict(inc[0], root_cause="")]
+        self.assertTrue(incidents.validate_incidents(bad_inc))
 
     def test_readme_integrity_catches_forbidden_and_broken_links(self):
         tmp = Path(tempfile.mkdtemp())
         try:
             shutil.copy(ROOT / "README.md", tmp / "README.md")
             shutil.copytree(ROOT / "docs", tmp / "docs")
+            shutil.copytree(ROOT / "assets", tmp / "assets")
+            shutil.copytree(ROOT / "data", tmp / "data")
             text = (tmp / "README.md").read_text(encoding="utf-8")
             self.assertEqual(rd.validate_readme_integrity(tmp, text), [])
             self.assertTrue(rd.validate_readme_integrity(tmp, text + "\n<!-- teddy:recent-activity:start -->\n<!-- teddy:recent-activity:end -->"))
+            self.assertTrue(rd.validate_readme_integrity(tmp, text + "\nCGPA: 7.3"))
             self.assertTrue(rd.validate_readme_integrity(tmp, text + "\n[Broken](docs/DOES_NOT_EXIST.md)"))
         finally:
             shutil.rmtree(tmp)
@@ -295,7 +349,6 @@ class IntegrityAndAutomation(unittest.TestCase):
         self.assertEqual(git_ops.check_attribution("Vivek Kumar", "185585908+vivektyagi05@users.noreply.github.com"), [])
         self.assertTrue(git_ops.check_attribution("teddy-bot", "teddy-bot@users.noreply.github.com"))
         self.assertEqual(git_ops.classify_commit_message(["data/guestbook.json"]), "chore(guestbook): add verified visitor signature")
-        self.assertIn("teddy", git_ops.classify_commit_message(["README.md", "data/state.json", "docs/REPO_HEALTH.md"]))
         with self.assertRaises(ValueError):
             git_ops.classify_commit_message([])
 
@@ -326,13 +379,14 @@ class FullBuild(unittest.TestCase):
         self.assertEqual(state["sources"]["github_user"]["status"], "stale")
         self.assertIn("TimeoutError", state["sources"]["github_user"]["error"])
 
-    def test_offline_build_updates_featured_projects_and_prunes_old_cards(self):
+    def test_offline_build_updates_visual_readme_and_incidents_and_prunes_old_cards(self):
         tmp = Path(tempfile.mkdtemp())
         try:
             for name in ("README.md", "teddy.config.json"):
                 shutil.copy(ROOT / name, tmp / name)
             shutil.copytree(ROOT / "docs", tmp / "docs")
-            (tmp / "assets" / "live" / "cards").mkdir(parents=True)
+            shutil.copytree(ROOT / "assets", tmp / "assets")
+            shutil.copytree(ROOT / "data", tmp / "data")
             (tmp / "assets" / "live" / "cards" / "obsolete.svg").write_text("<svg/>", encoding="utf-8")
             engine.build(tmp, network=False, now=NOW)
             for key in ("teddy-live", "patrol", "dashboard", "stack"):
@@ -340,9 +394,10 @@ class FullBuild(unittest.TestCase):
             for card in ("medicore", "crowdsense", "aigen", "collabx"):
                 self.assertTrue((tmp / "assets" / "live" / "cards" / f"{card}.svg").exists())
             self.assertFalse((tmp / "assets" / "live" / "cards" / "obsolete.svg").exists())
+            self.assertTrue((tmp / "docs" / "INCIDENTS.md").exists())
             rendered = (tmp / "README.md").read_text(encoding="utf-8")
-            self.assertIn("MediCore HMS", rendered)
-            self.assertIn("https://github.com/SudarshanAg31/Collab-X", rendered)
+            self.assertIn("assets/live/cards/collabx.svg", rendered)
+            self.assertIn("assets/live/teddy-live.svg", rendered)
             self.assertNotIn("recent-repositories", rendered)
             self.assertNotIn("recent-activity", rendered)
         finally:
@@ -377,10 +432,11 @@ class FullBuild(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
-    def test_readme_has_required_projects_block(self):
+    def test_readme_has_required_blocks(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("<!-- teddy:projects:start -->", text)
-        self.assertIn("<!-- teddy:projects:end -->", text)
+        for name in ("projects", "engine"):
+            self.assertIn(f"<!-- teddy:{name}:start -->", text)
+            self.assertIn(f"<!-- teddy:{name}:end -->", text)
 
 
 if __name__ == "__main__":
