@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "teddy/**"
+      - "scripts/**"
       - "tests/**"
       - "README.md"
       - "assets/**"
@@ -19,6 +20,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -26,5 +28,7 @@ jobs:
           python-version: "3.12"
       - name: Compile Python modules
         run: python -m compileall -q teddy scripts
+      - name: Validate configuration and README integrity
+        run: python -m teddy validate
       - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v

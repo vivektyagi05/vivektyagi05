@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v6
         with:
@@ -30,7 +32,7 @@ jobs:
       - name: Validate engine before processing visitor content
         run: |
           python -m compileall -q teddy scripts
-          python -m unittest discover -s tests -q
+          python -m unittest discover -s tests -v
 
       # Issue text is untrusted: the script fetches it through the API and never passes it to a shell.
       - name: Read and sanitise open guestbook issues
@@ -38,14 +40,18 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Validate configuration and README integrity
+        run: python -m teddy validate
+
       - name: Commit the new entries
         shell: bash
         run: |
           set -euo pipefail
-          git config user.name "teddy-bot"
-          git config user.email "teddy-bot@users.noreply.github.com"
+          git config user.name "Vivek Kumar"
+          git config user.email "185585908+vivektyagi05@users.noreply.github.com"
           git add data/guestbook.json README.md
           if git diff --cached --quiet; then echo "No new guestbook entry."; exit 0; fi
+          git diff --cached --stat
           git commit -m "chore(guestbook): add verified visitor signature"
           pushed=false
           for attempt in 1 2 3; do
@@ -61,6 +67,12 @@ jobs:
             echo "::error::Guestbook changes could not be pushed after 3 attempts."
             exit 1
           fi
+          git fetch origin main --quiet
+          if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
+            echo "::error::Remote main does not match pushed commit."
+            exit 1
+          fi
+          echo "Committed and pushed $(git rev-parse --short HEAD) as $(git log -1 --format='%an <%ae>')."
 
       # Replies and closing happen only after the push succeeded, so no entry is ever lost.
       - name: Thank the visitors and close their issues
