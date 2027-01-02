@@ -1,84 +1,84 @@
-# Project architecture notes
+# Featured Project Architecture Notes
 
-Simplified diagrams, drawn from each repository's README and description. Open the repo for the full detail.
+Technical summaries verified directly from each repository's source code.
 
 <a id="medicore"></a>
-## MediCore HMS
-Hospital management with **role-based access** for patients, doctors and appointments. [Code](https://github.com/vivektyagi05/MediCore-HMS) · [Live](https://medi-core-hms-delta.vercel.app/)
+## 1. MediCore HMS
+
+Full-stack Hospital Management System covering patient, doctor, administrative, and clinical operations.
+[Repository](https://github.com/vivektyagi05/MediCore-HMS) · [Live Demo](https://medi-core-hms-delta.vercel.app/)
 
 ```mermaid
 flowchart LR
-  UI["React + Vite"] -->|"REST + JWT"| API["Express API"]
-  API --> MW{"Auth + role middleware"}
-  MW --> P["Patients"]
-  MW --> D["Doctors"]
-  MW --> A["Appointments"]
-  P --> DB[("MongoDB")]
-  D --> DB
-  A --> DB
+  UI["React 19 + Vite"] -->|"REST + JWT"| API["Express 5 API"]
+  UI <-->|"Socket.IO"| WS["Realtime Server"]
+  API --> MW["Auth & RBAC Middleware"]
+  MW --> CTRL["Domain Controllers & Services"]
+  CTRL --> DB[("MongoDB")]
+  CTRL --> FIN["Payment, Wallet & Refund Gateway"]
 ```
-**What it proves:** access control decided up front and enforced in one middleware layer.
 
-<a id="ainews"></a>
-## AI News Intelligence
-Collects, analyses and visualises AI news through automated pipelines. [Code](https://github.com/vivektyagi05/AI-News-Intelligence-Platform) · [Live](https://ai-news-intelligence-platform-ur8l.vercel.app/)
+- **Backend engineering:** JWT authentication with refresh-session rotation, role-based access control across patient/doctor/admin/operations, appointment booking integrity, and stateful payment/wallet/refund/reconciliation workflows (Razorpay adapter + in-repo test gateway).
+- **Testing:** Automated backend test runner (`backend/tests/run-all.mjs`) validating financial transitions, idempotency, and role boundaries.
 
-```mermaid
-flowchart LR
-  S["News sources"] --> N8["n8n workflows"] --> API["Node.js API"] --> DB[("MongoDB")]
-  API --> UI["React + TypeScript dashboard"]
-```
-**What it proves:** an automation pipeline taken all the way to a deployed product.
-
-<a id="aigen"></a>
-## AI Generator
-Django app on Groq with OTP login, secure authentication and chat history. [Code](https://github.com/vivektyagi05/Ai_Generator) · [Live](https://ai-generator-k573.onrender.com/home/)
-
-```mermaid
-flowchart LR
-  U["Browser"] --> V["Django views"]
-  V --> AU["Auth + OTP verification"]
-  V --> G["Groq LLM API"]
-  V --> DB[("Chat history")]
-```
-**What it proves:** real authentication flows and an LLM integrated behind a backend.
-
-<a id="smartattend"></a>
-## SmartAttend AI
-Attendance platform with a separate face-recognition service. [Code](https://github.com/vivektyagi05/SmartAttend-AI)
-
-```mermaid
-flowchart LR
-  UI["React UI"] -->|"REST + JWT"| API["Express API"]
-  API --> DB[("MongoDB")]
-  API -->|"HTTP"| AI["Face-recognition service"]
-  subgraph DK["Docker setup"]
-    API
-    AI
-  end
-```
-**What it proves:** the AI part is its own service, so the core system does not care when the model changes.
-
-<a id="pulsejam"></a>
-## PulseJam
-Real-time listening rooms with synchronized playback and shared queues. [Code](https://github.com/vivektyagi05/Btech_ICP_3SA_IB_PS06)
-
-```mermaid
-flowchart LR
-  L1["Listener A"] <-->|"Socket.IO"| S{{"Node server"}}
-  L2["Listener B"] <-->|"Socket.IO"| S
-  S --> R["Room state"]
-  R --> Q["Shared queue"]
-  R --> P["Playback position"]
-```
-**What it proves:** one source of truth. The server owns room state, clients follow it.
+---
 
 <a id="crowdsense"></a>
-## CrowdSense
-Transit analytics built with a hackathon team of three. [Code](https://github.com/vivektyagi05/CrowdSense)
+## 2. CrowdSense
+
+Bus journey planner and transit analytics platform for Delhi built on static GTFS data.
+[Repository](https://github.com/vivektyagi05/CrowdSense) · [Live Demo](https://crowd-sense-silk.vercel.app/)
 
 ```mermaid
 flowchart LR
-  G["GTFS feeds"] --> I["Ingestion"] --> GP["Geospatial processing"] --> AN["Crowd + route analytics"] --> API["FastAPI"] --> UI["React map UI"]
+  GTFS["Delhi GTFS ZIP"] --> IMP["Staged Atomic Importer"]
+  IMP --> DB[("SQLite")]
+  DB --> DER["Spatial Index & Clusters"]
+  DER --> DB
+  DB --> API["FastAPI /api/v1"]
+  API --> UI["React 19 + MapLibre GL JS"]
 ```
-**What it proves:** turning messy real-world data into a clean pipeline, and working in a team.
+
+- **Data pipeline & routing:** Staged, validated, atomic GTFS import handling 6,812 stops, 2,554 routes, 65,322 trips, and 2.38M+ stop-times; direct and one-transfer scheduled bus journey search with coordinate-verified transfers and geospatial stop lookup.
+- **Testing:** Automated backend `pytest` suite and frontend `Vitest` suite.
+
+---
+
+<a id="aigen"></a>
+## 3. AI Generator
+
+Credit-based Django AI SaaS platform supporting specialized text and image generation workflows.
+[Repository](https://github.com/vivektyagi05/Ai_Generator) · [Live Demo](https://ai-generator-k573.onrender.com/home/)
+
+```mermaid
+flowchart LR
+  UI["Django Templates"] --> VIEWS["Views & API"]
+  VIEWS --> AUTH["Session Auth + Brevo OTP"]
+  VIEWS --> CRED["Atomic Credit Engine"]
+  CRED --> AI["Groq / LLaMA & Pollinations"]
+  VIEWS --> PAY["Razorpay Webhooks"]
+  CRED --> DB[("SQLite / PostgreSQL")]
+  VIEWS --> CACHE[("Redis Rate Limiter")]
+```
+
+- **Verified capabilities:** Five specialized generators (Code, Story, Application, Proposal, Photo) plus Chat; Brevo email OTP verification and IP/email login throttling; row-locked `CreditTransaction` ledger (`transaction.atomic` + `select_for_update`) with automatic refunds on provider failure; server-authoritative plan entitlements; Razorpay signature-verified webhooks; audit-safe account deletion.
+- **Testing:** 838 automated Django tests across 100 test files (`accounts/tests/`).
+
+---
+
+<a id="collabx"></a>
+## 4. Collab-X
+
+Collaborative developer project management platform with team workspaces and GitHub OAuth integration (group project).
+[Repository](https://github.com/SudarshanAg31/Collab-X)
+
+```mermaid
+flowchart LR
+  UI["React + Vite + Tailwind UI"] -->|"REST + JWT"| API["Express 5 API"]
+  API --> MW["Role & Workspace Middleware"]
+  MW --> DB[("MongoDB")]
+  API --> GH["GitHub OAuth (AES-256-GCM) & Repo API"]
+```
+
+- **Platform architecture:** Node.js/Express 5/MongoDB backend with JWT auth, AES-256-GCM encrypted GitHub OAuth tokens, transaction-guarded 2-active-project limit, skill-based project matching, applications/leave-requests, and collaborator invites.
+- **Vivek Kumar's contribution (evidenced by 42 repository commits):** Built the React frontend modules for project discovery (`Discover.jsx`), project creation (`CreateProject.jsx`), project details (`ProjectDetail.jsx`, `ProjectCard.jsx`), dashboard and applications (`Dashboard.jsx`, `StatCard.jsx`, `MyApplications.jsx`, `ReceivedApplications.jsx`), and workspace collaboration pages (`WorkspaceLayout.jsx`, `WorkspaceTabs.jsx`, `Overview.jsx`, `Announcements.jsx`, `Meetings.jsx`, `NoticeBoard.jsx`, `TeamMembers.jsx`, `RepositoryExplorer.jsx`, `CommitHistory.jsx`).

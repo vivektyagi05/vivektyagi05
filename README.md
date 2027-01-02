@@ -1,105 +1,104 @@
-<div align="center">
+# Vivek Kumar
 
-<img src="assets/header.svg" alt="Vivek Kumar, Software Engineer. Java, Python, data structures and algorithms. Debug Teddy waves from the corner." width="100%" />
+**Software Developer | Java & Backend Engineering**
 
-<p>
-  <a href="https://linkedin.com/in/vivektyagi007"><img src="https://img.shields.io/badge/LinkedIn-connect-0A66C2?style=for-the-badge&logo=linkedin" alt="LinkedIn" /></a>
-  <a href="https://leetcode.com/vivek_tyagi007"><img src="https://img.shields.io/badge/LeetCode-vivek__tyagi007-FFA116?style=for-the-badge&logo=leetcode&logoColor=black" alt="LeetCode" /></a>
-  <a href="mailto:thelegendofvivek0001@gmail.com"><img src="https://img.shields.io/badge/Email-say%20hi-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>
-</p>
+[GitHub](https://github.com/vivektyagi05) · [LinkedIn](https://linkedin.com/in/vivektyagi007) · [LeetCode](https://leetcode.com/vivek_tyagi007) · [Email](mailto:thelegendofvivek0001@gmail.com)
 
-<sub>
-<a href="#java">Java &amp; DSA</a> ·
-<a href="#projects">Projects</a> ·
-<a href="#live">Live apps</a> ·
-<a href="#how">How I work</a> ·
-<a href="#pulse">Pulse</a> ·
-<a href="#guestbook">Guestbook</a>
-</sub>
+---
 
-</div>
+## About Me
 
-**Software Engineer** (B.Tech CSE) who turns problems into working systems. **Java and Python** for problem solving, **React, Node.js and MongoDB** to ship. I design first, test what matters and automate the rest, including this page. *Open to internships and collaboration.*
+B.Tech Computer Science and Engineering undergraduate at GLA University, Mathura (2024–2028), focused on backend engineering, REST API design, and Data Structures & Algorithms in Java. I build modular backend systems with authentication, role-based access control, transactional data integrity, and automated testing.
 
-<img src="assets/live/teddy-live.svg" width="100%" alt="Teddy's live status card: verified live apps, what I am building now, and recent activity." />
+---
 
-<sub>🧸 **Teddy** is my debugging buddy and this page's caretaker. He verifies my live apps, refreshes the numbers and greets visitors. <a href="docs/TEDDY_SYSTEM.md">How it works</a></sub>
+## Technical Skills
 
-<a id="java"></a>
+| Category | Technologies & Fundamentals |
+|---|---|
+| **Languages** | Java (Primary), Python, JavaScript, SQL |
+| **Backend Frameworks** | Spring Boot, Spring Security, Node.js, Express.js, FastAPI, Django |
+| **Frontend** | React |
+| **Databases** | MySQL, MongoDB, SQLite |
+| **API & Realtime** | REST APIs, JWT, Socket.IO |
+| **Tools** | Git, GitHub, Docker |
+| **Core CS** | DSA, OOP, DBMS, Operating Systems, Computer Networks |
 
-## ☕ Java & DSA
+---
 
-| Track | Proof | Where I am |
-|---|---|---|
-| **Data structures & algorithms** | [DSA in Java](https://github.com/vivektyagi05/LEET_CODE_QUESTIONS): recursion, backtracking, trees, graphs, dynamic programming. Solved count is live in [Pulse](#pulse). | Practising steadily |
-| **Spring Boot** | [Smart Attendance System](https://github.com/vivektyagi05/Smart-Attendance-System): role-based attendance prototype | Learning by building |
-| **Core Java & OOP** | CodeAlpha Java Programming Virtual Internship, Feb 2026: [Student Management](https://github.com/vivektyagi05/CodeAlpha_StudentManagementSystem) (Swing + MySQL), [Hotel Reservation](https://github.com/vivektyagi05/CodeAlpha_HotelReservationSystem) | Certified |
-
-<a id="projects"></a>
-
-## 🛠️ Projects
-
-<!-- teddy:spotlight:start -->
-> ⭐ **Project of the week: CrowdSense.** Transit analytics: GTFS ingestion, geospatial processing and crowd-aware routes. [Code](https://github.com/vivektyagi05/CrowdSense)
-<!-- teddy:spotlight:end -->
+## Featured Projects
 
 <!-- teddy:projects:start -->
-<table>
-<tr><td width="50%" valign="top"><a href="https://medi-core-hms-delta.vercel.app/"><img src="assets/live/cards/medicore.svg" width="100%" alt="MediCore HMS: Hospital management with role-based access for patients, doctors and appointments." /></a><br/><sub><a href="https://github.com/vivektyagi05/MediCore-HMS">Code</a> · <a href="https://medi-core-hms-delta.vercel.app/">Live demo</a> · <a href="docs/PROJECTS.md#medicore">Architecture</a></sub></td><td width="50%" valign="top"><a href="https://ai-news-intelligence-platform-ur8l.vercel.app/"><img src="assets/live/cards/ainews.svg" width="100%" alt="AI News Intelligence: Collects, analyses and visualises AI news with automated pipelines." /></a><br/><sub><a href="https://github.com/vivektyagi05/AI-News-Intelligence-Platform">Code</a> · <a href="https://ai-news-intelligence-platform-ur8l.vercel.app/">Live demo</a> · <a href="docs/PROJECTS.md#ainews">Architecture</a></sub></td></tr>
-<tr><td width="50%" valign="top"><a href="https://github.com/vivektyagi05/Ai_Generator"><img src="assets/live/cards/aigen.svg" width="100%" alt="AI Generator: Django app on Groq with OTP login, secure auth and chat history." /></a><br/><sub><a href="https://github.com/vivektyagi05/Ai_Generator">Code</a> · <a href="docs/PROJECTS.md#aigen">Architecture</a></sub></td><td width="50%" valign="top"><a href="https://github.com/vivektyagi05/SmartAttend-AI"><img src="assets/live/cards/smartattend.svg" width="100%" alt="SmartAttend AI: Attendance platform with a separate face-recognition service." /></a><br/><sub><a href="https://github.com/vivektyagi05/SmartAttend-AI">Code</a> · <a href="docs/PROJECTS.md#smartattend">Architecture</a></sub></td></tr>
-<tr><td width="50%" valign="top"><a href="https://github.com/vivektyagi05/Btech_ICP_3SA_IB_PS06"><img src="assets/live/cards/pulsejam.svg" width="100%" alt="PulseJam: Real-time listening rooms with synchronized playback and shared queues." /></a><br/><sub><a href="https://github.com/vivektyagi05/Btech_ICP_3SA_IB_PS06">Code</a> · <a href="docs/PROJECTS.md#pulsejam">Architecture</a></sub></td><td width="50%" valign="top"><a href="https://github.com/vivektyagi05/CrowdSense"><img src="assets/live/cards/crowdsense.svg" width="100%" alt="CrowdSense: Transit analytics: GTFS ingestion, geospatial processing and crowd-aware routes." /></a><br/><sub><a href="https://github.com/vivektyagi05/CrowdSense">Code</a> · <a href="docs/PROJECTS.md#crowdsense">Architecture</a></sub></td></tr>
-</table>
+### 1. MediCore HMS
+
+Full-stack Hospital Management System for patient, doctor, administrative, and clinical operations.
+
+**Stack:** React, Express, MongoDB, Socket.IO, Razorpay  
+**Links:** [Repository](https://github.com/vivektyagi05/MediCore-HMS) · [Live Demo](https://medi-core-hms-delta.vercel.app/) · [Architecture](docs/PROJECTS.md#medicore)
+
+- JWT authentication with refresh-session rotation and role-based access control across patient, doctor, and admin workflows.
+- Appointment booking integrity, real-time notifications via Socket.IO, and server-verified payment, wallet, refund, and reconciliation lifecycles.
+- Automated backend test suite (`backend/tests/run-all.mjs`) covering financial state transitions, duplicate-processing protection, and access boundaries.
+
+### 2. CrowdSense
+
+Bus journey planner and transit analytics platform built on Delhi static GTFS feeds.
+
+**Stack:** FastAPI, SQLite, React, MapLibre  
+**Links:** [Repository](https://github.com/vivektyagi05/CrowdSense) · [Architecture](docs/PROJECTS.md#crowdsense)
+
+- Staged, validated, atomic GTFS importer processing 6,812 stops, 2,554 routes, 65,322 trips, and 2.38M+ stop-times into SQLite.
+- Direct and one-transfer scheduled bus journey search with coordinate-based transfer validation and spatial stop/cluster lookup.
+- Automated backend (`pytest`) and frontend (`Vitest`) test suites verifying GTFS ingestion, routing, and API contracts.
+
+### 3. AI Generator
+
+Credit-based Django AI SaaS platform supporting specialized text and image generation workflows.
+
+**Stack:** Python, Django, Redis, Razorpay, Groq  
+**Links:** [Repository](https://github.com/vivektyagi05/Ai_Generator) · [Architecture](docs/PROJECTS.md#aigen)
+
+- Five specialized generators (Code, Story, Application, Proposal, Photo) plus Chat via Groq/LLaMA and Pollinations with automatic credit refunds on provider failure.
+- Email OTP verification via Brevo, IP and email login throttling, Redis-backed rate limiting, and audit-safe account deletion.
+- Row-locked `CreditTransaction` ledger (`select_for_update`), server-authoritative plan entitlements, Razorpay signature-verified webhooks, and 838 automated tests.
+
+### 4. Collab-X · _Frontend Contributor (React)_
+
+Collaborative developer project management platform with team workspaces and GitHub OAuth integration.
+
+**Stack:** React, Vite, Tailwind CSS, Node.js, Express, MongoDB  
+**Links:** [Repository](https://github.com/SudarshanAg31/Collab-X) · [Architecture](docs/PROJECTS.md#collabx)
+
+- Platform features JWT authentication, encrypted GitHub OAuth tokens (AES-256-GCM), a transaction-guarded 2-active-project limit, skill-based project matching, and collaborator invites.
+- Individual contribution (42 commits): built React pages and workspace components for project discovery, creation, applications, team members, announcements, meetings, notice board, repository explorer, and commit history.
 <!-- teddy:projects:end -->
 
-<sub>Also built: [AI Academia CRM](https://github.com/vivektyagi05/Ai-academia-CRM) · [NovaAI](https://github.com/vivektyagi05/NovaAI) · [DocChecker AI](https://github.com/vivektyagi05/DocChecker-AI) · [TaskMaster API](https://github.com/vivektyagi05/TaskMaster-API) · [FocusMonitor](https://github.com/vivektyagi05/FocusMonitor) · [all repositories](https://github.com/vivektyagi05?tab=repositories)</sub>
+---
 
-<a id="live"></a>
+## Java & DSA
 
-## 🟢 Live apps
+| Area | Project / Proof | Status |
+|---|---|---|
+| **Java & DSA** | 500+ LeetCode problems solved in Java ([LeetCode](https://leetcode.com/vivek_tyagi007) · [Repository](https://github.com/vivektyagi05/LEET_CODE_QUESTIONS)) | Practising |
+| **Spring Boot** | [Smart Attendance System](https://github.com/vivektyagi05/Smart-Attendance-System) — role-based attendance prototype | Learning by building |
+| **Core Java & OOP** | [Student Management System](https://github.com/vivektyagi05/CodeAlpha_StudentManagementSystem) (Swing + MySQL), [Hotel Reservation System](https://github.com/vivektyagi05/CodeAlpha_HotelReservationSystem) | Completed |
 
-<img src="assets/live/patrol.svg" width="100%" alt="Deployed apps that Teddy has verified as working." />
+---
 
+## Experience
 
+**Java Developer Intern (Virtual)** — CodeAlpha · *February 2026*
+- Built Core Java and object-oriented desktop/console applications backed by MySQL, implementing modular CRUD workflows and reservation state management.
 
-## 🧰 Stack
+---
 
-<img src="assets/live/stack.svg" width="100%" alt="My stack: Java and Python first, then JavaScript and TypeScript, Node.js, Express, Django, FastAPI, MongoDB, React and Docker. Spring Boot and system design are next." />
+## Education
 
-<a id="how"></a>
+**B.Tech in Computer Science and Engineering** — GLA University, Mathura *(2024–2028)*
+- CGPA: 7.3
 
-## 🧠 How I work
+---
 
-| Principle | Proof |
-|---|---|
-| **Design before code** | An architecture note for every flagship project: [docs/PROJECTS.md](docs/PROJECTS.md) |
-| **Test what matters** | The engine behind this page has automated tests and CI: [tests](tests/test_teddy.py) |
-| **Automate what repeats** | Repository intelligence refreshes daily and service monitoring runs every 6 hours: [how](docs/TEDDY_SYSTEM.md) |
-| **Secure by default** | JWT and role-based access in my backends, sanitised user input here, CTF participant at IIT Jodhpur and IIT (BHU) CodeFest'26 |
-| **Learn from every bug** | A 5-question debugging routine: [Debug Teddy](docs/DEBUG_TEDDY.md) |
+## Relevant Certifications
 
-<!-- teddy:lessons:start -->
-<!-- teddy:lessons:end -->
-
-<a id="pulse"></a>
-
-## 📊 Pulse
-
-<img src="assets/live/dashboard.svg" width="100%" alt="My numbers, drawn by my own code from the GitHub API: repository discoverability, verified live apps, contributions, best streak, languages and monthly output." />
-
-<a id="guestbook"></a>
-
-## 📖 Guestbook
-
-Say hi in 20 seconds: **[✍️ sign the guestbook](https://github.com/vivektyagi05/vivektyagi05/issues/new?template=guestbook.yml)**. Links and special characters are removed automatically. One note per person per day.
-
-<!-- teddy:guestbook:start -->
-_No signatures yet. Be the first to make Teddy smile 🧸_
-<!-- teddy:guestbook:end -->
-
-<div align="center">
-
-<img src="assets/footer.svg" width="100%" alt="Debug Teddy says thanks for stopping by." />
-
-<sub>Built from scratch. If it inspires you, make yours <i>yours</i>. A ⭐ is always appreciated. 🧸</sub>
-
-</div>
+- **Java Programming Virtual Internship Certificate** — CodeAlpha *(February 2026)*
