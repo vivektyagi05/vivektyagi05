@@ -77,6 +77,7 @@ class GuestbookCleaning(unittest.TestCase):
             shutil.copy(ROOT / "teddy.config.json", tmp / "teddy.config.json")
             shutil.copytree(ROOT / "docs", tmp / "docs")
             shutil.copytree(ROOT / "assets", tmp / "assets")
+            shutil.copytree(ROOT / "data", tmp / "data")
             pending = gb.process_open_issues("o/r", "t", NOW, root=tmp, fetch=fake)
             self.assertEqual([p["number"] for p in pending], [1])
             entries = json.loads((tmp / "data" / "guestbook.json").read_text(encoding="utf-8"))
@@ -232,18 +233,14 @@ class ProfilePage(unittest.TestCase):
         text = "<!-- teddy:l:start -->\nold\n<!-- teddy:l:end -->"
         self.assertEqual(rd.replace_block(text, "l", ""), "<!-- teddy:l:start -->\n<!-- teddy:l:end -->")
 
-    def test_featured_projects_render_visual_2x2_grid_and_respect_live_status(self):
-        projects = self.cfg["projects"]
-        self.assertEqual([p["key"] for p in projects], ["medicore", "crowdsense", "aigen", "collabx"])
-        medicore = projects[0]
-        off = rd.render_projects("vivektyagi05", projects, set())
-        on = rd.render_projects("vivektyagi05", projects, {medicore["live"].rstrip("/")})
-        self.assertNotIn("Live demo", off)
-        self.assertIn(f'<a href="{medicore["live"]}"><img', on)
-        self.assertEqual(on.count("<img"), 4)
-        self.assertEqual(on.count("<tr>"), 2)
-        self.assertIn("https://github.com/SudarshanAg31/Collab-X", on)
-        self.assertIn("docs/PROJECTS.md#collabx", on)
+    def test_teddy_live_honestly_flags_stale_and_offline_state(self):
+        verdict = mood.decide({}, NOW)
+        stale_svg = widgets.render_teddy_live(verdict, [("PATROL", "1/2 up")], NOW, stale=True)
+        self.assertIn("STALE SNAPSHOT", stale_svg)
+        self.assertNotIn("LIVE", stale_svg)
+        offline_svg = widgets.render_teddy_live(verdict, [("PATROL", "unverified")], NOW, stale=False)
+        self.assertIn("OFFLINE SNAPSHOT", offline_svg)
+        self.assertNotIn("LIVE", offline_svg)
 
     def test_all_static_and_live_widgets_are_valid_svg(self):
         verdict = mood.decide({}, NOW)
@@ -284,19 +281,25 @@ class ProfilePage(unittest.TestCase):
 
     def test_no_hindi_anywhere_on_the_profile(self):
         files = [ROOT / "README.md", ROOT / "CHANGELOG.md", ROOT / "teddy.config.json"]
-        files += list((ROOT / "assets").glob("*.svg")) + list((ROOT / "assets" / "live").rglob("*.svg")) + list((ROOT / "docs").rglob("*.md"))
+        files += list((ROOT / "assets").glob("*.svg")) + list((ROOT / "assets" / "live").rglob("*.svg")) + list((ROOT / "docs").glob("*.md"))
         for f in files:
             self.assertIsNone(DEVANAGARI.search(f.read_text(encoding="utf-8")), f"Hindi text found in {f.name}")
 
-    def test_readme_is_visual_portfolio_without_resume_or_recent_clutter(self):
+    def test_readme_is_minimal_developer_profile_with_teddy(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
         for required in (
             "assets/header.svg",
-            "## Featured Systems",
+            "# Vivek Kumar",
+            "**Software Developer | Java & Backend Engineering**",
+            "## Technical Skills",
             "## Teddy Engine",
             "assets/live/teddy-live.svg",
-            "## Engineering Stack",
-            "assets/live/stack.svg",
+            "docs/TEDDY_SYSTEM.md",
+            "data/registry.json",
+            "assets/live/patrol.svg",
+            "docs/adr/README.md",
+            "docs/INCIDENTS.md",
+            "docs/experiments/README.md",
             "assets/footer.svg",
         ):
             self.assertIn(required, text)
@@ -305,9 +308,18 @@ class ProfilePage(unittest.TestCase):
             "recent-activity",
             "Recent Repositories",
             "Recent Activity",
+            "Featured Projects",
+            "Featured Systems",
+            "MediCore HMS",
+            "CrowdSense",
+            "AI Generator",
+            "Collab-X",
             "CGPA",
             "## Education",
+            "## Experience",
             "## Relevant Certifications",
+            "assets/live/stack.svg",
+            "assets/live/cards/",
             "img.shields.io",
         ):
             self.assertNotIn(forbidden, text)
@@ -330,7 +342,7 @@ class IntegrityAndAutomation(unittest.TestCase):
         bad_inc = [dict(inc[0], root_cause="")]
         self.assertTrue(incidents.validate_incidents(bad_inc))
 
-    def test_readme_integrity_catches_forbidden_and_broken_links(self):
+    def test_readme_integrity_catches_forbidden_projects_resume_and_broken_links(self):
         tmp = Path(tempfile.mkdtemp())
         try:
             shutil.copy(ROOT / "README.md", tmp / "README.md")
@@ -340,6 +352,7 @@ class IntegrityAndAutomation(unittest.TestCase):
             text = (tmp / "README.md").read_text(encoding="utf-8")
             self.assertEqual(rd.validate_readme_integrity(tmp, text), [])
             self.assertTrue(rd.validate_readme_integrity(tmp, text + "\n<!-- teddy:recent-activity:start -->\n<!-- teddy:recent-activity:end -->"))
+            self.assertTrue(rd.validate_readme_integrity(tmp, text + "\n## Featured Projects\nMediCore HMS"))
             self.assertTrue(rd.validate_readme_integrity(tmp, text + "\nCGPA: 7.3"))
             self.assertTrue(rd.validate_readme_integrity(tmp, text + "\n[Broken](docs/DOES_NOT_EXIST.md)"))
         finally:
@@ -379,7 +392,7 @@ class FullBuild(unittest.TestCase):
         self.assertEqual(state["sources"]["github_user"]["status"], "stale")
         self.assertIn("TimeoutError", state["sources"]["github_user"]["error"])
 
-    def test_offline_build_updates_visual_readme_and_incidents_and_prunes_old_cards(self):
+    def test_offline_build_updates_readme_and_incidents_and_prunes_old_cards(self):
         tmp = Path(tempfile.mkdtemp())
         try:
             for name in ("README.md", "teddy.config.json"):
@@ -396,8 +409,8 @@ class FullBuild(unittest.TestCase):
             self.assertFalse((tmp / "assets" / "live" / "cards" / "obsolete.svg").exists())
             self.assertTrue((tmp / "docs" / "INCIDENTS.md").exists())
             rendered = (tmp / "README.md").read_text(encoding="utf-8")
-            self.assertIn("assets/live/cards/collabx.svg", rendered)
             self.assertIn("assets/live/teddy-live.svg", rendered)
+            self.assertNotIn("MediCore HMS", rendered)
             self.assertNotIn("recent-repositories", rendered)
             self.assertNotIn("recent-activity", rendered)
         finally:
@@ -432,11 +445,10 @@ class FullBuild(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
-    def test_readme_has_required_blocks(self):
+    def test_readme_has_required_engine_block(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
-        for name in ("projects", "engine"):
-            self.assertIn(f"<!-- teddy:{name}:start -->", text)
-            self.assertIn(f"<!-- teddy:{name}:end -->", text)
+        self.assertIn("<!-- teddy:engine:start -->", text)
+        self.assertIn("<!-- teddy:engine:end -->", text)
 
 
 if __name__ == "__main__":
