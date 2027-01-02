@@ -1,17 +1,18 @@
 {
   "user": {
     "followers": 1,
-    "public_repos": 31,
+    "public_repos": 30,
     "created_at": "2024-10-19T07:01:14Z",
     "html_url": "https://github.com/vivektyagi05"
   },
   "repos": [
     {
       "name": "vivektyagi05",
+      "full_name": "vivektyagi05/vivektyagi05",
       "html_url": "https://github.com/vivektyagi05/vivektyagi05",
       "description": "Backend Developer | Building scalable full-stack applications with Java, Node.js, React & MongoDB | Passionate about System Design & AI",
       "language": "Python",
-      "pushed_at": "2027-01-01T06:58:53Z",
+      "pushed_at": "2027-01-02T08:20:49Z",
       "fork": false,
       "stars": 0,
       "forks": 0,
@@ -21,6 +22,7 @@
     },
     {
       "name": "CrowdSense",
+      "full_name": "vivektyagi05/CrowdSense",
       "html_url": "https://github.com/vivektyagi05/CrowdSense",
       "description": "CrowdSense is a transit analytics platform for GTFS data ingestion, geospatial processing, crowd monitoring, route analysis, and public transport insights.",
       "language": "Python",
@@ -46,6 +48,7 @@
     },
     {
       "name": "MediCore-HMS",
+      "full_name": "vivektyagi05/MediCore-HMS",
       "html_url": "https://github.com/vivektyagi05/MediCore-HMS",
       "description": "Modular Hospital Management System built with React, Express, MongoDB, and JWT. Designed with role-based access control, scalable architecture, and healthcare workflow management.",
       "language": "JavaScript",
@@ -72,6 +75,7 @@
     },
     {
       "name": "ledgerly-digital-khata",
+      "full_name": "vivektyagi05/ledgerly-digital-khata",
       "html_url": "https://github.com/vivektyagi05/ledgerly-digital-khata",
       "description": "A secure digital khata and personal business ledger",
       "language": "TypeScript",
@@ -85,6 +89,7 @@
     },
     {
       "name": "Btech_ICP_3SA_IB_PS06",
+      "full_name": "vivektyagi05/Btech_ICP_3SA_IB_PS06",
       "html_url": "https://github.com/vivektyagi05/Btech_ICP_3SA_IB_PS06",
       "description": "PulseJam is a real-time collaborative music listening platform featuring synchronized playback, shared queues, listener reactions, and room-based listening experiences powered by WebSockets and Socket.IO.",
       "language": "JavaScript",
@@ -109,6 +114,7 @@
     },
     {
       "name": "LEET_CODE_QUESTIONS",
+      "full_name": "vivektyagi05/LEET_CODE_QUESTIONS",
       "html_url": "https://github.com/vivektyagi05/LEET_CODE_QUESTIONS",
       "description": "Best Question in Java.",
       "language": "Java",
@@ -121,20 +127,8 @@
       "archived": false
     },
     {
-      "name": "HiradEmami",
-      "html_url": "https://github.com/vivektyagi05/HiradEmami",
-      "description": "Config files for my GitHub profile.",
-      "language": null,
-      "pushed_at": "2026-11-13T02:36:09Z",
-      "fork": true,
-      "stars": 0,
-      "forks": 0,
-      "topics": [],
-      "homepage": "https://github.com/HiradEmami",
-      "archived": false
-    },
-    {
       "name": "tws-earbuds-intelligence",
+      "full_name": "vivektyagi05/tws-earbuds-intelligence",
       "html_url": "https://github.com/vivektyagi05/tws-earbuds-intelligence",
       "description": "Engineering-focused TWS earbuds intelligence prototypes for speech isolation, earbud recovery, listening exposure, and predictive battery intelligence.",
       "language": "Python",
@@ -159,6 +153,7 @@
     },
     {
       "name": "Ai_Generator",
+      "full_name": "vivektyagi05/Ai_Generator",
       "html_url": "https://github.com/vivektyagi05/Ai_Generator",
       "description": "Production-ready AI web application built with Django and GROQ AI featuring secure authentication, OTP verification, chat history, profile management, and cloud deployment.",
       "language": "Python",
@@ -184,6 +179,7 @@
     },
     {
       "name": "frontend-theme-lab",
+      "full_name": "vivektyagi05/frontend-theme-lab",
       "html_url": "https://github.com/vivektyagi05/frontend-theme-lab",
       "description": "A premium frontend learning case study exploring Dark Mode architecture, CSS Variables, theme persistence, accessibility, browser rendering, and modern UI engineering using pure HTML, CSS, and JavaScript.",
       "language": "HTML",
@@ -204,6 +200,7 @@
     },
     {
       "name": "code-in-action",
+      "full_name": "vivektyagi05/code-in-action",
       "html_url": "https://github.com/vivektyagi05/code-in-action",
       "description": "Premium educational website showcasing modern HTML5, CSS3, and Vanilla JavaScript through immersive UI, animations, responsive design, and interactive learning experiences.",
       "language": "HTML",
@@ -228,6 +225,7 @@
     },
     {
       "name": "AI-News-Intelligence-Platform",
+      "full_name": "vivektyagi05/AI-News-Intelligence-Platform",
       "html_url": "https://github.com/vivektyagi05/AI-News-Intelligence-Platform",
       "description": "Production-grade AI News Intelligence Platform powered by n8n automation, Node.js, React & MongoDB. Collects, analyzes and visualizes AI news in real time.",
       "language": "TypeScript",
@@ -255,6 +253,7 @@
     },
     {
       "name": "Ai-academia-CRM",
+      "full_name": "vivektyagi05/Ai-academia-CRM",
       "html_url": "https://github.com/vivektyagi05/Ai-academia-CRM",
       "description": "Enterprise CRM platform for managing academic partnerships, institutional sales pipelines, meetings, documents, reporting, and AI-assisted workflows. Built with React, Node.js, Express, and MongoDB.",
       "language": "JavaScript",
@@ -279,6 +278,7 @@
     },
     {
       "name": "My_Portfolio-",
+      "full_name": "vivektyagi05/My_Portfolio-",
       "html_url": "https://github.com/vivektyagi05/My_Portfolio-",
       "description": "Modern developer portfolio showcasing full-stack projects, AI-inspired interactions, responsive UI, and real-world web development built with HTML, CSS, and JavaScript.",
       "language": "HTML",
@@ -301,6 +301,7 @@
     },
     {
       "name": "TaskMaster-API",
+      "full_name": "vivektyagi05/TaskMaster-API",
       "html_url": "https://github.com/vivektyagi05/TaskMaster-API",
       "description": "Production-ready Task Management REST API built with FastAPI, SQLAlchemy, SQLite, and Vanilla JavaScript featuring complete CRUD operations and interactive API documentation.",
       "language": "Python",
@@ -327,6 +328,7 @@
     },
     {
       "name": "Smart-Attendance-System",
+      "full_name": "vivektyagi05/Smart-Attendance-System",
       "html_url": "https://github.com/vivektyagi05/Smart-Attendance-System",
       "description": "Spring Boot-based Smart Attendance System prototype for employee attendance, role-based access, and workforce management. Built to explore backend architecture, authentication, and enterprise application design.",
       "language": "HTML",
@@ -340,6 +342,7 @@
     },
     {
       "name": "FocusMonitor",
+      "full_name": "vivektyagi05/FocusMonitor",
       "html_url": "https://github.com/vivektyagi05/FocusMonitor",
       "description": "Desktop productivity and system monitoring platform built with Django, Flutter, and Python for real-time activity tracking, analytics, and performance monitoring.",
       "language": "Python",
@@ -365,6 +368,7 @@
     },
     {
       "name": "SmartAttend-AI",
+      "full_name": "vivektyagi05/SmartAttend-AI",
       "html_url": "https://github.com/vivektyagi05/SmartAttend-AI",
       "description": "AI-powered attendance management platform built with React, Node.js, Express, MongoDB, Docker, and role-based access control. Designed for educational institutions with scalable face recognition architecture.",
       "language": "JavaScript",
@@ -389,6 +393,7 @@
     },
     {
       "name": "WeatherNow",
+      "full_name": "vivektyagi05/WeatherNow",
       "html_url": "https://github.com/vivektyagi05/WeatherNow",
       "description": "Modern weather application built with HTML, CSS, JavaScript, and WeatherAPI featuring real-time forecasts, responsive design, and a glassmorphism interface.",
       "language": "HTML",
@@ -411,6 +416,7 @@
     },
     {
       "name": "NovaAI",
+      "full_name": "vivektyagi05/NovaAI",
       "html_url": "https://github.com/vivektyagi05/NovaAI",
       "description": "AI chatbot platform built with React, TypeScript, Express, MongoDB, and Google Gemini featuring secure authentication, streaming responses, and complete chat management.",
       "language": "TypeScript",
@@ -437,6 +443,7 @@
     },
     {
       "name": "DocChecker-AI",
+      "full_name": "vivektyagi05/DocChecker-AI",
       "html_url": "https://github.com/vivektyagi05/DocChecker-AI",
       "description": "Transforming complex documents into clear insights with AI-driven contract analysis, risk assessment, document management, and intelligent assistance.",
       "language": "HTML",
@@ -457,6 +464,7 @@
     },
     {
       "name": "CodeAlpha_HotelReservationSystem",
+      "full_name": "vivektyagi05/CodeAlpha_HotelReservationSystem",
       "html_url": "https://github.com/vivektyagi05/CodeAlpha_HotelReservationSystem",
       "description": "Java Swing based Hotel Reservation System with file handling (CodeAlpha Internship Task)",
       "language": "Java",
@@ -475,6 +483,7 @@
     },
     {
       "name": "CodeAlpha_StudentManagementSystem",
+      "full_name": "vivektyagi05/CodeAlpha_StudentManagementSystem",
       "html_url": "https://github.com/vivektyagi05/CodeAlpha_StudentManagementSystem",
       "description": "Java Swing + MySQL based Student Management System (CodeAlpha Internship Project)",
       "language": "Java",
@@ -488,6 +497,7 @@
     },
     {
       "name": "JAVA",
+      "full_name": "vivektyagi05/JAVA",
       "html_url": "https://github.com/vivektyagi05/JAVA",
       "description": null,
       "language": "Java",
@@ -501,6 +511,7 @@
     },
     {
       "name": "AES-Encryption-Decryption-Web-Tool",
+      "full_name": "vivektyagi05/AES-Encryption-Decryption-Web-Tool",
       "html_url": "https://github.com/vivektyagi05/AES-Encryption-Decryption-Web-Tool",
       "description": "This tool is designed for learning and demonstration of how encryption works — not for production-level password storage (use bcrypt/argon2 for that).",
       "language": null,
@@ -514,6 +525,7 @@
     },
     {
       "name": "Create_emoji-s-",
+      "full_name": "vivektyagi05/Create_emoji-s-",
       "html_url": "https://github.com/vivektyagi05/Create_emoji-s-",
       "description": "Used to Python",
       "language": "Python",
@@ -527,6 +539,7 @@
     },
     {
       "name": "Port_Scanner",
+      "full_name": "vivektyagi05/Port_Scanner",
       "html_url": "https://github.com/vivektyagi05/Port_Scanner",
       "description": "Beautiful TCP Port Scanner — a lightweight GUI tool that quickly scans a domain/IP for open TCP ports. 🔍   Shows open ports, optionally grabs simple server banners, and exports open results to CSV. 📋➡️📁   Use responsibly — only scan hosts you own or have permission to test. ⚖️🚫",
       "language": "Python",
@@ -540,6 +553,7 @@
     },
     {
       "name": "modern-python-calculator",
+      "full_name": "vivektyagi05/modern-python-calculator",
       "html_url": "https://github.com/vivektyagi05/modern-python-calculator",
       "description": "🖤 A modern black-and-white GUI calculator built using Python (Tkinter) with age and time calculation features.",
       "language": "Python",
@@ -553,6 +567,7 @@
     },
     {
       "name": "Basic_Java_Script",
+      "full_name": "vivektyagi05/Basic_Java_Script",
       "html_url": "https://github.com/vivektyagi05/Basic_Java_Script",
       "description": null,
       "language": "HTML",
@@ -566,6 +581,7 @@
     },
     {
       "name": "Simple-Bank-Account-",
+      "full_name": "vivektyagi05/Simple-Bank-Account-",
       "html_url": "https://github.com/vivektyagi05/Simple-Bank-Account-",
       "description": "This project demonstrates a basic Bank Account system in Java using OOP concepts. It allows a user to deposit or withdraw money, and shows the updated account balance after each transaction.",
       "language": null,
@@ -579,6 +595,7 @@
     },
     {
       "name": "C-programming",
+      "full_name": "vivektyagi05/C-programming",
       "html_url": "https://github.com/vivektyagi05/C-programming",
       "description": null,
       "language": "C",
@@ -591,14 +608,14 @@
       "archived": false
     }
   ],
-  "updated_at": "2027-01-02T08:08:11Z",
+  "updated_at": "2027-01-02T08:21:03Z",
   "activity": {
     "pushes_7d": 1,
-    "last_push_at": "2026-12-25T15:08:47Z"
+    "last_push_at": "2027-01-01T16:11:06Z"
   },
   "calendar": {
-    "total": 541,
-    "current": 0,
+    "total": 548,
+    "current": 2,
     "longest": 8,
     "cells": [
       [
@@ -2313,7 +2330,7 @@
       ],
       [
         "2026-12-05",
-        2,
+        1,
         1
       ],
       [
@@ -2448,14 +2465,19 @@
       ],
       [
         "2027-01-01",
-        0,
-        0
+        1,
+        1
+      ],
+      [
+        "2027-01-02",
+        7,
+        1
       ]
     ]
   },
   "leetcode": {
-    "all": 517,
-    "easy": 187,
+    "all": 518,
+    "easy": 188,
     "medium": 264,
     "hard": 66
   },
@@ -2511,23 +2533,28 @@
   ],
   "sources": {
     "github_user": {
-      "status": "fresh"
+      "status": "fresh",
+      "last_changed_at": "2027-01-02T08:21:03Z"
     },
     "github_repositories": {
       "status": "fresh",
-      "last_changed_at": "2027-01-01T11:28:45Z"
+      "last_changed_at": "2027-01-02T08:21:03Z"
     },
     "github_activity": {
       "status": "fresh",
-      "last_changed_at": "2026-12-26T10:21:16Z"
+      "last_changed_at": "2027-01-02T08:21:03Z"
     },
     "github_contributions": {
       "status": "fresh",
-      "last_changed_at": "2027-01-01T11:28:45Z"
+      "last_changed_at": "2027-01-02T08:21:03Z"
     },
     "leetcode": {
       "status": "fresh",
-      "last_changed_at": "2027-01-01T11:28:45Z"
+      "last_changed_at": "2027-01-02T08:21:03Z"
+    },
+    "external_repositories": {
+      "status": "fresh",
+      "last_changed_at": "2027-01-02T08:21:03Z"
     }
   },
   "featured_projects": [
@@ -2569,11 +2596,27 @@
       "name": "Collab-X",
       "full_name": "SudarshanAg31/Collab-X",
       "url": "https://github.com/SudarshanAg31/Collab-X",
-      "verified": false,
-      "language": null,
-      "stars": null,
-      "pushed_at": null,
-      "archived": null
+      "verified": true,
+      "language": "JavaScript",
+      "stars": 0,
+      "pushed_at": "2026-12-03T18:24:48Z",
+      "archived": false
     }
-  ]
+  ],
+  "external_repos": {
+    "sudarshanag31/collab-x": {
+      "name": "Collab-X",
+      "full_name": "SudarshanAg31/Collab-X",
+      "html_url": "https://github.com/SudarshanAg31/Collab-X",
+      "description": null,
+      "language": "JavaScript",
+      "pushed_at": "2026-12-03T18:24:48Z",
+      "fork": false,
+      "stars": 0,
+      "forks": 1,
+      "topics": [],
+      "homepage": "",
+      "archived": false
+    }
+  }
 }
