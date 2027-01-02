@@ -591,42 +591,10 @@
       "archived": false
     }
   ],
-  "updated_at": "2027-01-01T11:28:45Z",
+  "updated_at": "2027-01-02T08:08:11Z",
   "activity": {
     "pushes_7d": 1,
-    "last_push_at": "2026-12-25T15:08:47Z",
-    "recent_pushes": [
-      {
-        "repo": "vivektyagi05/CrowdSense",
-        "at": "2026-12-25T15:08:47Z",
-        "commit_count": 0,
-        "message": ""
-      },
-      {
-        "repo": "vivektyagi05/MediCore-HMS",
-        "at": "2026-12-18T18:18:25Z",
-        "commit_count": 0,
-        "message": ""
-      },
-      {
-        "repo": "vivektyagi05/MediCore-HMS",
-        "at": "2026-12-18T17:27:20Z",
-        "commit_count": 0,
-        "message": ""
-      },
-      {
-        "repo": "vivektyagi05/MediCore-HMS",
-        "at": "2026-12-18T16:38:15Z",
-        "commit_count": 0,
-        "message": ""
-      },
-      {
-        "repo": "vivektyagi05/CrowdSense",
-        "at": "2026-12-13T21:40:08Z",
-        "commit_count": 0,
-        "message": ""
-      }
-    ]
+    "last_push_at": "2026-12-25T15:08:47Z"
   },
   "calendar": {
     "total": 541,
@@ -2561,5 +2529,51 @@
       "status": "fresh",
       "last_changed_at": "2027-01-01T11:28:45Z"
     }
-  }
+  },
+  "featured_projects": [
+    {
+      "key": "medicore",
+      "name": "MediCore HMS",
+      "full_name": "vivektyagi05/MediCore-HMS",
+      "url": "https://github.com/vivektyagi05/MediCore-HMS",
+      "verified": true,
+      "language": "JavaScript",
+      "stars": 1,
+      "pushed_at": "2026-12-18T18:18:24Z",
+      "archived": false
+    },
+    {
+      "key": "crowdsense",
+      "name": "CrowdSense",
+      "full_name": "vivektyagi05/CrowdSense",
+      "url": "https://github.com/vivektyagi05/CrowdSense",
+      "verified": true,
+      "language": "Python",
+      "stars": 0,
+      "pushed_at": "2026-12-25T15:08:46Z",
+      "archived": false
+    },
+    {
+      "key": "aigen",
+      "name": "AI Generator",
+      "full_name": "vivektyagi05/Ai_Generator",
+      "url": "https://github.com/vivektyagi05/Ai_Generator",
+      "verified": true,
+      "language": "Python",
+      "stars": 1,
+      "pushed_at": "2026-10-23T05:53:44Z",
+      "archived": false
+    },
+    {
+      "key": "collabx",
+      "name": "Collab-X",
+      "full_name": "SudarshanAg31/Collab-X",
+      "url": "https://github.com/SudarshanAg31/Collab-X",
+      "verified": false,
+      "language": null,
+      "stars": null,
+      "pushed_at": null,
+      "archived": null
+    }
+  ]
 }

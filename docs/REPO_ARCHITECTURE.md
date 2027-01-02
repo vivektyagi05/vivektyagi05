@@ -2,31 +2,34 @@
 
 ```text
 vivektyagi05/
-├── README.md                    # story + auto-filled blocks (spotlight, projects, lessons, guestbook)
-├── teddy.config.json            # the single place to edit projects, demos, stack, thresholds
-├── teddy/                       # the Teddy engine (Python, standard library only)
-│   ├── __main__.py              #   CLI: build | render | patrol | alerts | lesson | guestbook
-│   ├── engine.py                #   source refresh -> state -> render -> README
-│   ├── github.py                #   GitHub and LeetCode data
-│   ├── patrol.py                #   live-app checks and incident transitions
+├── README.md                    # concise developer portfolio + managed featured projects block
+├── teddy.config.json            # single config for featured projects, demos, stack, thresholds
+├── teddy/                       # Teddy engine (Python, standard library only)
+│   ├── __main__.py              #   CLI: build | render | validate | patrol | alerts | lesson | guestbook | commit-message
+│   ├── engine.py                #   config validation -> source refresh -> state -> render -> README integrity
+│   ├── github.py                #   GitHub (user, repos, external repo, events, calendar) & LeetCode fetchers
+│   ├── patrol.py                #   live-app HTTP checks and incident/recovery transitions
 │   ├── mood.py                  #   positive-only mood rules
-│   ├── svg.py                   #   cards, stack, live apps board, pulse
-│   ├── art.py                   #   Teddy drawing and static banners
-│   ├── readme.py                #   marker-based README updates
+│   ├── svg.py                   #   self-hosted SVG widgets and project cards
+│   ├── art.py                   #   Teddy artwork and static banners
+│   ├── readme.py                #   marker-based README updates and integrity validation
+│   ├── git_ops.py               #   commit attribution verification & conventional commit classification
 │   ├── guestbook.py             #   sanitiser and issue processing
-│   └── lessons.py               #   lessons storage
-├── data/                        # state.json, lessons.json, guestbook.json
+│   ├── lessons.py               #   lessons storage
+│   └── util.py                  #   paths, timestamps, JSON I/O, HTTP helper
+├── data/                        # state.json, guestbook.json
 ├── assets/                      # header, footer, social preview; assets/live is regenerated
-├── tests/                       # automated tests
-├── docs/                        # project docs, system design, Engine 5 plan/audit, discoverability and repo health
-└── .github/                     # issue form and workflows: teddy-engine, guestbook, ci
+├── tests/                       # automated unit and regression tests
+├── docs/                        # project architecture, system design, discoverability, repo health
+└── .github/                     # issue template and workflows: ci, teddy-engine, teddy-patrol, guestbook
 ```
 
 | Decision | Why |
 |---|---|
 | Standard library only | No third-party runtime dependencies for the engine |
-| One config file drives the page | Add a project once, the card, spotlight and checks follow |
-| README edited only between marker comments | The engine can never damage the hand-written text |
+| One config file drives projects and checks | Add or update a project once; README, cards, and validation follow |
+| README edited only between marker comments | The engine never damages hand-written portfolio sections |
+| `validate` enforces README and config invariants | Prevents broken links, duplicate markers, or obsolete sections from shipping |
 | `render_all()` is pure | Testable and works offline |
-| Last-known-good data is retained with source freshness metadata | Temporary API failures do not erase the profile or masquerade as fresh data |
-| One concurrency group for writers | Two bots never fight over `README.md` |
+| Last-known-good data retained with freshness metadata | Temporary API failures do not erase state or masquerade as fresh data |
+| One concurrency group (`teddy-writes`) | Scheduled workflows never race over `README.md` or `data/state.json` |

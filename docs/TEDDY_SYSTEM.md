@@ -1,59 +1,51 @@
-# Teddy Engine 5.0
+# Teddy Engine
 
-Teddy is a small GitHub intelligence and profile automation system. It keeps the existing Teddy artwork and guestbook, but separates repository refresh from service monitoring so one temporary outage cannot make the entire engine look broken.
+Teddy is a lightweight GitHub intelligence, service patrol, and profile validation system written in standard-library Python. It keeps the public `README.md` focused and clean while automating metadata sync, service health checks, and verified git operations in the background.
 
 ## Automation jobs
 
 | Job | Schedule | Responsibility | Commit policy |
 |---|---|---|---|
-| Repository intelligence | Daily | Fetch GitHub profile, repositories, public push activity and optional LeetCode data; render README and SVG assets | Only when verified data or generated content changes |
-| Service patrol | Every 6 hours | Check configured demo URLs, retry temporary failures, track incident transitions and recovery | Only on a meaningful health-state transition or confirmed incident update |
-| CI | Pull requests and relevant pushes | Compile Python and run unit/regression tests | Read-only |
-| Guestbook | New issue + daily safety net | Sanitise and process guestbook entries | Only when a valid new entry is added |
+| Repository intelligence | Daily (`20 3 * * *`) | Fetch GitHub user, owned/external project metadata, contribution calendar, and optional LeetCode stats; render SVG assets and sync featured project block | Only when verified data or generated content changes |
+| Service patrol | Every 6 hours (`20 */6 * * *`) | Check configured demo URLs, retry temporary failures, track incident transitions and recovery | Only on a meaningful health-state transition or confirmed incident update |
+| CI | Pull requests and pushes to `main` | Compile Python, run `python -m teddy validate`, and run unit/regression tests | Read-only |
+| Guestbook | New issue + daily safety net | Sanitise and store guestbook entries in `data/guestbook.json` | Only when a valid new entry is added |
 
 ## Health semantics
 
-- `2xx` and `3xx` responses are considered healthy by default. A demo may override accepted codes with `success_codes` in `teddy.config.json`.
-- `401`, `403`, and `429` are classified as degraded: the host answered, but the application is not considered healthy.
-- `4xx` other than the configured success codes, `5xx`, timeouts, DNS errors and TLS errors are not healthy.
-- Each check uses bounded retries. Consecutive failures are counted per patrol run, not per HTTP request.
-- A recovered `2xx`/`3xx` response clears the failure counter. The public board never advertises an app while its last persisted patrol status is not `up`; the displayed age is the duration since the last status transition, not the exact time of every successful poll.
-- A homepage check proves HTTP availability only. It does not prove database connectivity, authentication, AI generation, or other business workflows.
+- `2xx` and `3xx` responses are considered `up` by default (configurable via `success_codes`).
+- `401`, `403`, and `429` are classified as `degraded`: the host answered, but the application is not considered healthy.
+- `4xx` other than configured success codes, `5xx`, invalid URLs, timeouts, DNS errors, and TLS errors are classified as `down`.
+- Each check uses bounded retries. Consecutive failures are capped at `down_after` per patrol run.
+- A recovered `2xx`/`3xx` response resets the failure counter to `0`.
+- A homepage check proves HTTP reachability only; it does not prove database connectivity, authentication, or full application workflows.
 
-## Data freshness
+## Data freshness and repository intelligence
 
-GitHub and LeetCode sources are tracked independently in `data/state.json` under `sources`. If a fetch fails, Teddy keeps last-known-good values and marks that source `stale`; stale values are not described as freshly fetched. The snapshot timestamp changes only when source data or meaningful state changes, avoiding timestamp-only commits.
+GitHub and LeetCode sources are tracked independently in `data/state.json` under `sources`. If a fetch fails, Teddy retains last-known-good values and marks that source `stale`. The snapshot timestamp (`updated_at`) changes only when meaningful state changes, preventing timestamp-only commits.
 
-## Repository intelligence
+Featured project metadata (including collaborative external repositories such as `SudarshanAg31/Collab-X`) is validated against `teddy.config.json` and recorded under `featured_projects` in `data/state.json`.
 
-The recent-repository table is selected from the GitHub API's actual `pushed_at` values. Forks, archived repositories, and the profile repository are excluded. Public push events may provide a short recent-activity feed; if GitHub does not return event data, Teddy does not invent activity.
+## README integrity
 
-The repository health score is a discoverability measure (description + at least three topics), not a count of projects built. The dashboard labels it accordingly.
+`python -m teddy validate` and `render_all()` verify:
+- No obsolete `recent-repositories` or `recent-activity` blocks or headings exist.
+- All marker blocks (`<!-- teddy:<name>:start/end -->`) are balanced and non-duplicated.
+- All local file/image links in `README.md` resolve to existing repository files.
+- All configured featured projects and repository URLs are present in `README.md`.
 
-## Learning records
+## Commit attribution
 
-`python -m teddy lesson` asks the owner to enter a real bug, root cause, and lesson. Teddy never invents learning milestones or changes technology claims automatically.
-
-## Notifications and workflow status
-
-Service incidents are written as generic GitHub Actions warnings and a job summary. This repository is public, so target names, URLs, and detailed errors are intentionally omitted from workflow logs; the current implementation does not claim to provide a private notification channel. An application outage is a monitoring result, not an engine crash, so the alert command does not force a nonzero process exit. Python errors, test failures, and exhausted Git push retries still fail their respective jobs.
+Automated workflows commit with `Vivek Kumar <185585908+vivektyagi05@users.noreply.github.com>` to `main` so commits carry verified account attribution, and verify remote branch state after pushing.
 
 ## Run locally
 
 ```bash
 python -m compileall -q teddy scripts
+python -m teddy validate
 python -m unittest discover -s tests -v
 python -m teddy render                 # offline render from saved state
-python -m teddy patrol                # check services without persisting
-python -m teddy patrol --persist      # persist incident/recovery transitions
-python -m teddy build --no-patrol     # refresh GitHub data without service checks
-python -m teddy lesson               # enter a real learning record
+python -m teddy patrol                 # check services without persisting
+python -m teddy patrol --persist       # persist incident/recovery transitions
+python -m teddy build --no-patrol      # refresh GitHub data without service checks
 ```
-
-## Security and reliability
-
-- Guestbook issue content is fetched through the GitHub API and sanitised before rendering; it is never interpolated into shell commands.
-- Workflow permissions are scoped to the required contents/issues operations.
-- Writers share a concurrency group to avoid racing README and state changes.
-- Push retries are bounded and explicitly fail if all attempts fail.
-- No commit is created when the staged content is unchanged.
