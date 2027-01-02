@@ -9,98 +9,99 @@
     "AI-News-Intelligence-Platform": "AI News Intelligence",
     "MediCore-HMS": "MediCore HMS",
     "SmartAttend-AI": "SmartAttend AI",
+    "Collab-X": "Collab-X",
     "LEET_CODE_QUESTIONS": "DSA in Java"
   },
   "projects": [
     {
       "key": "medicore",
       "name": "MediCore HMS",
+      "owner": "vivektyagi05",
       "repo": "MediCore-HMS",
       "accent": "#7dd3fc",
-      "tagline": "Hospital management with role-based access for patients, doctors and appointments.",
-      "proves": "Access control and multi-module backend design",
+      "tagline": "Full-stack Hospital Management System for patient, doctor, administrative, and clinical operations.",
+      "proves": "RBAC, booking integrity, and stateful financial workflows",
       "tech": [
         "React",
         "Express",
         "MongoDB",
-        "JWT"
+        "Socket.IO",
+        "Razorpay"
       ],
-      "live": "https://medi-core-hms-delta.vercel.app/"
-    },
-    {
-      "key": "ainews",
-      "name": "AI News Intelligence",
-      "repo": "AI-News-Intelligence-Platform",
-      "accent": "#f9a8d4",
-      "tagline": "Collects, analyses and visualises AI news with automated pipelines.",
-      "proves": "Automation pipeline, deployed end to end",
-      "tech": [
-        "n8n",
-        "Node.js",
-        "React",
-        "TypeScript"
-      ],
-      "live": "https://ai-news-intelligence-platform-ur8l.vercel.app/"
-    },
-    {
-      "key": "aigen",
-      "name": "AI Generator",
-      "repo": "Ai_Generator",
-      "accent": "#5eead4",
-      "tagline": "Django app on Groq with OTP login, secure auth and chat history.",
-      "proves": "Authentication flows and LLM integration",
-      "tech": [
-        "Python",
-        "Django",
-        "Groq",
-        "REST"
-      ],
-      "live": "https://ai-generator-k573.onrender.com/home/"
-    },
-    {
-      "key": "smartattend",
-      "name": "SmartAttend AI",
-      "repo": "SmartAttend-AI",
-      "accent": "#86efac",
-      "tagline": "Attendance platform with a separate face-recognition service.",
-      "proves": "Service separation with Docker",
-      "tech": [
-        "React",
-        "Node.js",
-        "MongoDB",
-        "Docker"
-      ],
-      "live": ""
-    },
-    {
-      "key": "pulsejam",
-      "name": "PulseJam",
-      "repo": "Btech_ICP_3SA_IB_PS06",
-      "accent": "#c4b5fd",
-      "tagline": "Real-time listening rooms with synchronized playback and shared queues.",
-      "proves": "Real-time state sync over WebSockets",
-      "tech": [
-        "React",
-        "Node.js",
-        "Socket.IO"
-      ],
-      "live": ""
+      "live": "https://medi-core-hms-delta.vercel.app/",
+      "highlights": [
+        "JWT authentication with refresh-session rotation and role-based access control across patient, doctor, and admin workflows.",
+        "Appointment booking integrity, real-time notifications via Socket.IO, and server-verified payment, wallet, refund, and reconciliation lifecycles.",
+        "Automated backend test suite (`backend/tests/run-all.mjs`) covering financial state transitions, duplicate-processing protection, and access boundaries."
+      ]
     },
     {
       "key": "crowdsense",
       "name": "CrowdSense",
+      "owner": "vivektyagi05",
       "repo": "CrowdSense",
       "accent": "#fdba74",
-      "badge": "Hackathon · team of 3",
-      "tagline": "Transit analytics: GTFS ingestion, geospatial processing and crowd-aware routes.",
-      "proves": "Data pipelines and geospatial processing",
+      "badge": "Team of 3",
+      "tagline": "Bus journey planner and transit analytics platform built on Delhi static GTFS feeds.",
+      "proves": "GTFS pipeline, geospatial lookup, and large-dataset routing",
+      "tech": [
+        "FastAPI",
+        "SQLite",
+        "React",
+        "MapLibre"
+      ],
+      "live": "https://crowd-sense-silk.vercel.app/",
+      "highlights": [
+        "Staged, validated, atomic GTFS importer processing 6,812 stops, 2,554 routes, 65,322 trips, and 2.38M+ stop-times into SQLite.",
+        "Direct and one-transfer scheduled bus journey search with coordinate-based transfer validation and spatial stop/cluster lookup.",
+        "Automated backend (`pytest`) and frontend (`Vitest`) test suites verifying GTFS ingestion, routing, and API contracts."
+      ]
+    },
+    {
+      "key": "aigen",
+      "name": "AI Generator",
+      "owner": "vivektyagi05",
+      "repo": "Ai_Generator",
+      "accent": "#5eead4",
+      "tagline": "Credit-based Django AI SaaS platform supporting specialized text and image generation workflows.",
+      "proves": "Atomic credit engine, entitlement gating, and webhook billing",
       "tech": [
         "Python",
-        "FastAPI",
-        "React",
-        "GTFS"
+        "Django",
+        "Redis",
+        "Razorpay",
+        "Groq"
       ],
-      "live": ""
+      "live": "https://ai-generator-k573.onrender.com/home/",
+      "highlights": [
+        "Five specialized generators (Code, Story, Application, Proposal, Photo) plus Chat via Groq/LLaMA and Pollinations with automatic credit refunds on provider failure.",
+        "Email OTP verification via Brevo, IP and email login throttling, Redis-backed rate limiting, and audit-safe account deletion.",
+        "Row-locked `CreditTransaction` ledger (`select_for_update`), server-authoritative plan entitlements, Razorpay signature-verified webhooks, and 838 automated tests."
+      ]
+    },
+    {
+      "key": "collabx",
+      "name": "Collab-X",
+      "owner": "SudarshanAg31",
+      "repo": "Collab-X",
+      "accent": "#c4b5fd",
+      "badge": "Group project",
+      "role": "Frontend Contributor (React)",
+      "tagline": "Collaborative developer project management platform with team workspaces and GitHub OAuth integration.",
+      "proves": "Team collaboration workflows and React workspace UI",
+      "tech": [
+        "React",
+        "Vite",
+        "Tailwind CSS",
+        "Node.js",
+        "Express",
+        "MongoDB"
+      ],
+      "live": "",
+      "highlights": [
+        "Platform features JWT authentication, encrypted GitHub OAuth tokens (AES-256-GCM), a transaction-guarded 2-active-project limit, skill-based project matching, and collaborator invites.",
+        "Individual contribution (42 commits): built React pages and workspace components for project discovery, creation, applications, team members, announcements, meetings, notice board, repository explorer, and commit history."
+      ]
     }
   ],
   "stack": {
@@ -108,35 +109,29 @@
       "Java",
       "Python",
       "JavaScript",
-      "TypeScript",
-      "C",
       "SQL"
     ],
-    "Backend & data": [
+    "Backend": [
+      "Spring Boot",
+      "Spring Security",
       "Node.js",
-      "Express",
-      "Django",
+      "Express.js",
       "FastAPI",
-      "Flask",
-      "MongoDB",
+      "Django"
+    ],
+    "Data & APIs": [
       "MySQL",
+      "MongoDB",
+      "SQLite",
+      "REST APIs",
       "JWT",
-      "REST",
       "Socket.IO"
     ],
-    "Frontend & tools": [
+    "Frontend & Tools": [
       "React",
-      "Vite",
-      "Tailwind",
-      "Docker",
       "Git",
-      "Postman",
-      "n8n"
-    ],
-    "Learning next": [
-      "Spring Boot",
-      "System design",
-      "Testing"
+      "GitHub",
+      "Docker"
     ]
   },
   "demos": [
@@ -146,9 +141,9 @@
       "url": "https://medi-core-hms-delta.vercel.app/"
     },
     {
-      "name": "AI News Intelligence",
-      "repo": "AI-News-Intelligence-Platform",
-      "url": "https://ai-news-intelligence-platform-ur8l.vercel.app/"
+      "name": "CrowdSense",
+      "repo": "CrowdSense",
+      "url": "https://crowd-sense-silk.vercel.app/"
     },
     {
       "name": "AI Generator",
@@ -156,12 +151,16 @@
       "url": "https://ai-generator-k573.onrender.com/home/"
     },
     {
+      "name": "AI News Intelligence",
+      "repo": "AI-News-Intelligence-Platform",
+      "url": "https://ai-news-intelligence-platform-ur8l.vercel.app/"
+    },
+    {
       "name": "DocChecker AI",
       "repo": "DocChecker-AI",
       "url": "https://docchecker-ai.onrender.com/"
     }
   ],
-  "recent_repos": 5,
   "patrol": {
     "timeout": 45,
     "attempts": 2,
@@ -174,6 +173,5 @@
     "building_hours": 48,
     "night_from": 22,
     "night_until": 5
-  },
-  "recent_activity": 5
+  }
 }

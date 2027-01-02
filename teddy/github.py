@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 from .util import http_json, parse_iso
 
@@ -18,10 +18,16 @@ def get_repos(login, token=None, pages=3):
     repos = []
     for page in range(1, pages + 1):
         chunk = http_json(f"{API}/users/{login}/repos?per_page=100&type=owner&sort=pushed&page={page}", token=token)
+        if not isinstance(chunk, list):
+            raise RuntimeError("Unexpected GitHub repositories response shape")
         repos.extend(chunk)
         if len(chunk) < 100:
             break
     return repos
+
+
+def get_repo(owner, repo, token=None):
+    return http_json(f"{API}/repos/{owner}/{repo}", token=token)
 
 
 def get_events(login, token=None):
@@ -37,6 +43,8 @@ def get_calendar(login, token):
     if not token:
         return None
     payload = http_json(f"{API}/graphql", token=token, data={"query": CAL_QUERY, "variables": {"login": login}})
+    if payload.get("errors"):
+        raise RuntimeError(f"GitHub GraphQL error: {payload['errors'][0].get('message', 'unknown')}")
     cal = payload["data"]["user"]["contributionsCollection"]["contributionCalendar"]
     days = [(d["date"], d["contributionCount"]) for w in cal["weeks"] for d in w["contributionDays"]]
     return {"total": cal["totalContributions"], "days": days}
@@ -65,21 +73,33 @@ def parse_leetcode(payload):
 # ---------------------------------------------------------------- summaries
 def slim_repo(r):
     return {
-        "name": r["name"], "html_url": r["html_url"], "description": r.get("description"),
-        "language": r.get("language"), "pushed_at": r.get("pushed_at"), "fork": r.get("fork", False),
-        "stars": r.get("stargazers_count", 0), "forks": r.get("forks_count", 0),
-        "topics": r.get("topics", []), "homepage": r.get("homepage") or "", "archived": r.get("archived", False),
+        "name": r["name"],
+        "full_name": r.get("full_name") or r["name"],
+        "html_url": r["html_url"],
+        "description": r.get("description"),
+        "language": r.get("language"),
+        "pushed_at": r.get("pushed_at"),
+        "fork": r.get("fork", False),
+        "stars": r.get("stargazers_count", 0),
+        "forks": r.get("forks_count", 0),
+        "topics": r.get("topics", []),
+        "homepage": r.get("homepage") or "",
+        "archived": r.get("archived", False),
     }
 
 
 def slim_user(u):
-    return {"followers": u.get("followers", 0), "public_repos": u.get("public_repos", 0),
-            "created_at": u.get("created_at"), "html_url": u.get("html_url")}
+    return {
+        "followers": u.get("followers", 0),
+        "public_repos": u.get("public_repos", 0),
+        "created_at": u.get("created_at"),
+        "html_url": u.get("html_url"),
+    }
 
 
 def summarize_events(events, now):
-    """Summarise public pushes and retain a small, factual recent-activity feed."""
-    pushes, last, recent = 0, None, []
+    """Summarise 7-day public push counts and last push timestamp for Teddy mood calculation."""
+    pushes, last = 0, None
     for ev in events or []:
         if ev.get("type") != "PushEvent":
             continue
@@ -88,22 +108,10 @@ def summarize_events(events, now):
             last = when
         if timedelta(0) <= now - when <= timedelta(days=7):
             pushes += 1
-        payload = ev.get("payload") or {}
-        commits = payload.get("commits") or []
-        recent.append({"repo": (ev.get("repo") or {}).get("name", ""),
-                       "at": ev.get("created_at"), "commit_count": len(commits),
-                       "message": (commits[-1].get("message", "")[:120] if commits else "")})
-    recent.sort(key=lambda x: x.get("at") or "", reverse=True)
-    return {"pushes_7d": pushes, "last_push_at": last.strftime("%Y-%m-%dT%H:%M:%SZ") if last else None,
-            "recent_pushes": recent[:5]}
-
-
-def recent_repositories(repos, limit=5, exclude=()):
-    """Return non-fork owned repositories ordered by their real pushed_at timestamp."""
-    excluded = {str(x).lower() for x in exclude}
-    rows = [r for r in repos if not r.get("fork") and not r.get("archived")
-            and r.get("name", "").lower() not in excluded and r.get("pushed_at")]
-    return sorted(rows, key=lambda r: r.get("pushed_at") or "", reverse=True)[:max(0, int(limit))]
+    return {
+        "pushes_7d": pushes,
+        "last_push_at": last.strftime("%Y-%m-%dT%H:%M:%SZ") if last else None,
+    }
 
 
 def own_repos(repos, exclude=()):
@@ -121,7 +129,6 @@ def summarize_calendar(cal, today=None):
     if not cal or not cal.get("days"):
         return None
     days = sorted((d, int(c)) for d, c in cal["days"])
-    today = today or date.today()
     peak = max(c for _, c in days) or 1
 
     def level(c):
@@ -143,8 +150,12 @@ def summarize_calendar(cal, today=None):
             current += 1
         else:
             break
-    return {"total": cal.get("total", sum(c for _, c in days)), "current": current, "longest": longest,
-            "cells": [(d, c, level(c)) for d, c in days]}
+    return {
+        "total": cal.get("total", sum(c for _, c in days)),
+        "current": current,
+        "longest": longest,
+        "cells": [(d, c, level(c)) for d, c in days],
+    }
 
 
 def monthly_totals(cells, months=12):
@@ -163,7 +174,12 @@ def repo_health(repos):
         has_desc = bool((r.get("description") or "").strip())
         has_topics = len(r.get("topics") or []) >= 3
         points += has_desc + has_topics
-        rows.append({"name": r["name"], "url": r["html_url"], "description": has_desc,
-                     "topics": len(r.get("topics") or []), "ok": has_desc and has_topics})
+        rows.append({
+            "name": r["name"],
+            "url": r["html_url"],
+            "description": has_desc,
+            "topics": len(r.get("topics") or []),
+            "ok": has_desc and has_topics,
+        })
     pct = round(100 * points / (2 * len(rows))) if rows else 0
     return {"percent": pct, "rows": rows}
