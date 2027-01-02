@@ -27,7 +27,7 @@ Teddy is an engineering automation system for repository intelligence, automated
 <!-- teddy:engine:start -->
 <img src="assets/live/teddy-live.svg" width="100%" alt="Teddy Engine telemetry summary card." />
 
-**Telemetry:** Patrol `2 up, 2 down, 1 pending` (confidence: `snapshot`) · Sources `6/6 fresh` · Registry `4/4 verified`
+**Telemetry:** Patrol `3 up, 2 down` (confidence: `snapshot`) · Sources `6/6 fresh` · Registry `4/4 verified`
 
 [System Architecture](docs/TEDDY_SYSTEM.md) · [Evidence Registry](data/registry.json) · [Live Status](assets/live/patrol.svg) · [Architecture Decision Records](docs/adr/README.md) · [Incident Reports](docs/INCIDENTS.md) · [Engineering Experiments](docs/experiments/README.md)
 <!-- teddy:engine:end -->

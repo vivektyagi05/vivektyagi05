@@ -608,7 +608,7 @@
       "archived": false
     }
   ],
-  "updated_at": "2027-01-02T10:37:24Z",
+  "updated_at": "2027-01-02T18:27:08Z",
   "activity": {
     "pushes_7d": 1,
     "last_push_at": "2027-01-01T16:11:06Z"
@@ -2492,19 +2492,23 @@
       "error": "",
       "fails": 0,
       "last_ok_at": "2026-12-17T00:21:59Z",
-      "checked_at": "2026-12-17T00:21:59Z"
+      "checked_at": "2026-12-17T00:21:59Z",
+      "observations": 1,
+      "confidence": "snapshot"
     },
     {
-      "name": "AI News Intelligence",
-      "repo": "AI-News-Intelligence-Platform",
-      "url": "https://ai-news-intelligence-platform-ur8l.vercel.app/",
+      "name": "CrowdSense",
+      "repo": "CrowdSense",
+      "url": "https://crowd-sense-silk.vercel.app/",
       "status": "up",
       "code": 200,
-      "ms": 56,
+      "ms": 332,
       "error": "",
       "fails": 0,
-      "last_ok_at": "2026-12-17T00:21:59Z",
-      "checked_at": "2026-12-17T00:21:59Z"
+      "last_ok_at": "2027-01-02T18:27:08Z",
+      "checked_at": "2027-01-02T18:27:08Z",
+      "observations": 1,
+      "confidence": "snapshot"
     },
     {
       "name": "AI Generator",
@@ -2516,7 +2520,23 @@
       "error": "HTTP 503",
       "fails": 2,
       "last_ok_at": "2026-12-26T05:56:44Z",
-      "checked_at": "2026-12-26T21:53:09Z"
+      "checked_at": "2026-12-26T21:53:09Z",
+      "observations": 1,
+      "confidence": "snapshot"
+    },
+    {
+      "name": "AI News Intelligence",
+      "repo": "AI-News-Intelligence-Platform",
+      "url": "https://ai-news-intelligence-platform-ur8l.vercel.app/",
+      "status": "up",
+      "code": 200,
+      "ms": 56,
+      "error": "",
+      "fails": 0,
+      "last_ok_at": "2026-12-17T00:21:59Z",
+      "checked_at": "2026-12-17T00:21:59Z",
+      "observations": 1,
+      "confidence": "snapshot"
     },
     {
       "name": "DocChecker AI",
@@ -2528,7 +2548,9 @@
       "error": "HTTP 503",
       "fails": 2,
       "last_ok_at": null,
-      "checked_at": "2026-12-19T05:16:48Z"
+      "checked_at": "2026-12-19T05:16:48Z",
+      "observations": 1,
+      "confidence": "snapshot"
     }
   ],
   "sources": {
