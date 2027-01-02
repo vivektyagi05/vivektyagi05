@@ -1,84 +1,104 @@
-"""Hand-drawn SVG artwork: Debug Teddy (with moods), hearts, paws and the static banners."""
-import os, random
+"""Design system tokens and SVG artwork: Debug Teddy, dark technical hero, footer, and social preview."""
+from __future__ import annotations
+
+import os
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
 
+# Unified dark engineering palette
+BG = "#0b0f19"
+SURFACE = "#111827"
+PANEL = "#1e293b"
+BORDER = "#263248"
+INK = "#f8fafc"
+MUTED = "#94a3b8"
+SUBTLE = "#64748b"
+ACCENT = "#38bdf8"
+EMERALD = "#34d399"
+AMBER = "#fbbf24"
+ROSE = "#f87171"
+
+# Debug Teddy character colors
 FUR, HEAD, LIGHT, DARK = "#b07a4a", "#c68a55", "#efc9a0", "#3b2314"
-FONT = "'JetBrains Mono','Fira Code',Consolas,monospace"
-SANS = "'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif"
+
+FONT = "'JetBrains Mono','Fira Code','Cascadia Code',Consolas,monospace"
+SANS = "'Inter','Segoe UI',system-ui,-apple-system,sans-serif"
 
 
-def heart(x, y, s=1.0, color="#f472b6", dur=3.0, delay=0.0, rise=14):
-    return f'''<g transform="translate({x} {y}) scale({s})"><g>
-<animateTransform attributeName="transform" type="translate" values="0 0;0 -{rise};0 0" dur="{dur}s" begin="{delay}s" repeatCount="indefinite"/>
-<path d="M0,0 C-6,-8 -18,-4 -18,6 C-18,16 -4,22 0,28 C4,22 18,16 18,6 C18,-4 6,-8 0,0 Z" fill="{color}">
-<animate attributeName="opacity" values="0.55;1;0.55" dur="{dur}s" begin="{delay}s" repeatCount="indefinite"/></path></g></g>'''
+def grid_pattern(pid="grid", step=32, stroke="#172033"):
+    return (
+        f'<pattern id="{pid}" width="{step}" height="{step}" patternUnits="userSpaceOnUse">'
+        f'<path d="M {step} 0 L 0 0 0 {step}" fill="none" stroke="{stroke}" stroke-width="1"/>'
+        f"</pattern>"
+    )
 
 
-def paw(x, y, s=1.0, color="#fda4af", op=0.9):
-    return f'''<g transform="translate({x} {y}) scale({s})" fill="{color}" opacity="{op}">
-<ellipse cx="0" cy="4" rx="9" ry="7.5"/><circle cx="-11" cy="-7" r="4.2"/><circle cx="-4" cy="-13" r="4.4"/>
-<circle cx="4" cy="-13" r="4.4"/><circle cx="11" cy="-7" r="4.2"/></g>'''
-
-
-def teddy(x, y, s=1.0, mood="happy", glasses=True, wave=False, bob=True, bow="#e63946", asleep=False):
-    """Debug Teddy. mood: happy | excited | building | sleepy (worried is kept for completeness)"""
+def teddy(x, y, s=1.0, mood="happy", glasses=True, wave=False, bob=True, bow="#38bdf8", asleep=False):
+    """Debug Teddy mascot. mood: happy | excited | building | sleepy"""
     if asleep:
         mood = "sleepy"
     sleepy = mood == "sleepy"
 
     def eye(cx, r):
-        return (f'<ellipse cx="{cx}" cy="-8" rx="{r}" ry="{r}" fill="#2b1810">'
-                f'<animate attributeName="ry" values="{r};{r};0.6;{r}" keyTimes="0;0.92;0.96;1" dur="4s" repeatCount="indefinite"/></ellipse>'
-                f'<circle cx="{cx + 1.8}" cy="-10" r="{1.8 if r < 6 else 2.4}" fill="#fff"/>')
+        return (
+            f'<ellipse cx="{cx}" cy="-8" rx="{r}" ry="{r}" fill="#1e293b">'
+            f'<animate attributeName="ry" values="{r};{r};0.6;{r}" keyTimes="0;0.92;0.96;1" dur="4s" repeatCount="indefinite"/></ellipse>'
+            f'<circle cx="{cx + 1.8}" cy="-10" r="{1.6 if r < 6 else 2.2}" fill="#fff"/>'
+        )
 
     if sleepy:
-        eyes = (f'<path d="M-25 -6 Q-18 1 -11 -6" stroke="{DARK}" stroke-width="3" fill="none" stroke-linecap="round"/>'
-                f'<path d="M11 -6 Q18 1 25 -6" stroke="{DARK}" stroke-width="3" fill="none" stroke-linecap="round"/>')
+        eyes = (
+            f'<path d="M-25 -6 Q-18 1 -11 -6" stroke="{DARK}" stroke-width="3" fill="none" stroke-linecap="round"/>'
+            f'<path d="M11 -6 Q18 1 25 -6" stroke="{DARK}" stroke-width="3" fill="none" stroke-linecap="round"/>'
+        )
     elif mood == "excited":
-        eyes = eye(-18, 6.4) + eye(18, 6.4)
-    elif mood == "worried":
-        eyes = eye(-18, 4.6) + eye(18, 4.6)
+        eyes = eye(-18, 6.2) + eye(18, 6.2)
     else:
-        eyes = eye(-18, 5.2) + eye(18, 5.2)
+        eyes = eye(-18, 5.0) + eye(18, 5.0)
 
     mouths = {
-        "happy": f'<path d="M0 13 V19 M-8 22 Q0 29 8 22" stroke="{DARK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
-        "excited": (f'<path d="M-10 21 Q0 41 10 21 Z" fill="#7f1d1d" stroke="{DARK}" stroke-width="2.4" stroke-linejoin="round"/>'
-                    '<ellipse cx="0" cy="31" rx="4.5" ry="2.8" fill="#fb7185"/>'),
-        "worried": f'<path d="M0 13 V19 M-8 29 Q0 20 8 29" stroke="{DARK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
-        "sleepy": f'<ellipse cx="0" cy="25" rx="3.2" ry="3.8" fill="{DARK}"/>',
+        "happy": f'<path d="M0 13 V19 M-8 22 Q0 28 8 22" stroke="{DARK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+        "excited": (
+            f'<path d="M-10 21 Q0 38 10 21 Z" fill="#7f1d1d" stroke="{DARK}" stroke-width="2.2" stroke-linejoin="round"/>'
+            '<ellipse cx="0" cy="29" rx="4.2" ry="2.4" fill="#fb7185"/>'
+        ),
+        "sleepy": f'<ellipse cx="0" cy="25" rx="3.0" ry="3.5" fill="{DARK}"/>',
     }
     mouth = mouths.get(mood, mouths["happy"])
 
     extras = ""
-    if mood == "worried":
-        extras = (f'<path d="M-27 -19 L-10 -25" stroke="{DARK}" stroke-width="3" stroke-linecap="round"/>'
-                  f'<path d="M27 -19 L10 -25" stroke="{DARK}" stroke-width="3" stroke-linecap="round"/>'
-                  '<path d="M46 -22 q-8 12 0 15 q8 -3 0 -15 z" fill="#7dd3fc"><animateTransform attributeName="transform" type="translate" '
-                  'values="0 0;0 12;0 0" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0.3;1" dur="2.2s" repeatCount="indefinite"/></path>')
-    elif mood == "building":
-        extras = ('<path d="M-40 -34 Q-40 -70 0 -70 Q40 -70 40 -34 Z" fill="#facc15"/>'
-                  '<rect x="-4" y="-69" width="8" height="31" fill="#eab308"/>'
-                  '<rect x="-48" y="-37" width="96" height="9" rx="4.5" fill="#f59e0b"/>')
+    if mood == "building":
+        extras = (
+            '<path d="M-40 -34 Q-40 -70 0 -70 Q40 -70 40 -34 Z" fill="#f59e0b"/>'
+            '<rect x="-4" y="-69" width="8" height="31" fill="#d97706"/>'
+            '<rect x="-48" y="-37" width="96" height="9" rx="4.5" fill="#fbbf24"/>'
+        )
     elif mood == "excited":
-        extras = ('<path d="M52 -44 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#fde68a"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" repeatCount="indefinite"/></path>'
-                  '<path d="M-58 -30 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 z" fill="#f9a8d4"><animate attributeName="opacity" values="1;0.3;1" dur="1.4s" repeatCount="indefinite"/></path>')
+        extras = (
+            '<circle cx="54" cy="-36" r="3" fill="#38bdf8"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.6s" repeatCount="indefinite"/></circle>'
+            '<circle cx="-54" cy="-24" r="2.5" fill="#34d399"><animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/></circle>'
+        )
 
     specs = ""
     if glasses and not sleepy:
-        specs = ('<circle cx="-18" cy="-8" r="12.5" fill="#bae6fd" fill-opacity="0.18" stroke="#334155" stroke-width="3"/>'
-                 '<circle cx="18" cy="-8" r="12.5" fill="#bae6fd" fill-opacity="0.18" stroke="#334155" stroke-width="3"/>'
-                 '<path d="M-5.5 -8 H5.5" stroke="#334155" stroke-width="3" stroke-linecap="round"/>')
+        specs = (
+            '<circle cx="-18" cy="-8" r="12.5" fill="#38bdf8" fill-opacity="0.14" stroke="#94a3b8" stroke-width="2.6"/>'
+            '<circle cx="18" cy="-8" r="12.5" fill="#38bdf8" fill-opacity="0.14" stroke="#94a3b8" stroke-width="2.6"/>'
+            '<path d="M-5.5 -8 H5.5" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round"/>'
+        )
+
     arm_l = f'<ellipse cx="-50" cy="88" rx="14" ry="27" fill="{FUR}" transform="rotate(22 -50 88)"/>'
     if wave:
-        arm_r = (f'<g><animateTransform attributeName="transform" type="rotate" '
-                 f'values="0 40 62;-140 40 62;-112 40 62;-140 40 62;-112 40 62;0 40 62" '
-                 f'keyTimes="0;0.2;0.4;0.6;0.8;1" dur="3.4s" repeatCount="indefinite"/>'
-                 f'<ellipse cx="50" cy="88" rx="14" ry="27" fill="{FUR}" transform="rotate(-22 50 88)"/></g>')
+        arm_r = (
+            f'<g><animateTransform attributeName="transform" type="rotate" '
+            f'values="0 40 62;-135 40 62;-110 40 62;-135 40 62;-110 40 62;0 40 62" '
+            f'keyTimes="0;0.2;0.4;0.6;0.8;1" dur="3.6s" repeatCount="indefinite"/>'
+            f'<ellipse cx="50" cy="88" rx="14" ry="27" fill="{FUR}" transform="rotate(-22 50 88)"/></g>'
+        )
     else:
         arm_r = f'<ellipse cx="50" cy="88" rx="14" ry="27" fill="{FUR}" transform="rotate(-22 50 88)"/>'
-    body = f'''
+
+    body = f"""
 <ellipse cx="-27" cy="142" rx="21" ry="16" fill="{FUR}"/><ellipse cx="27" cy="142" rx="21" ry="16" fill="{FUR}"/>
 <ellipse cx="-27" cy="144" rx="10" ry="8" fill="{LIGHT}"/><ellipse cx="27" cy="144" rx="10" ry="8" fill="{LIGHT}"/>
 <ellipse cx="0" cy="96" rx="48" ry="52" fill="{FUR}"/><ellipse cx="0" cy="102" rx="28" ry="34" fill="{LIGHT}"/>
@@ -86,95 +106,119 @@ def teddy(x, y, s=1.0, mood="happy", glasses=True, wave=False, bob=True, bow="#e
 <circle cx="-38" cy="-40" r="19" fill="{FUR}"/><circle cx="38" cy="-40" r="19" fill="{FUR}"/>
 <circle cx="-38" cy="-40" r="10" fill="{LIGHT}"/><circle cx="38" cy="-40" r="10" fill="{LIGHT}"/>
 <circle cx="0" cy="0" r="51" fill="{HEAD}"/>
-<circle cx="-31" cy="11" r="7" fill="#ff8fa3" opacity="0.55"/><circle cx="31" cy="11" r="7" fill="#ff8fa3" opacity="0.55"/>
+<circle cx="-31" cy="11" r="6.5" fill="#fb7185" opacity="0.4"/>
+<circle cx="31" cy="11" r="6.5" fill="#fb7185" opacity="0.4"/>
 <ellipse cx="0" cy="17" rx="23" ry="17" fill="{LIGHT}"/>
 <ellipse cx="0" cy="8" rx="7.5" ry="5.2" fill="{DARK}"/>
 {mouth}{eyes}{specs}{extras}
-<path d="M0 55 L-17 44 L-17 66 Z" fill="{bow}"/><path d="M0 55 L17 44 L17 66 Z" fill="{bow}"/><circle cx="0" cy="55" r="5.5" fill="#b91c1c"/>'''
-    bob_anim = ('<animateTransform attributeName="transform" type="translate" values="0 0;0 -7;0 0" '
-                'dur="3.2s" repeatCount="indefinite"/>') if bob else ""
+<path d="M0 55 L-16 45 L-16 65 Z" fill="{bow}"/><path d="M0 55 L16 45 L16 65 Z" fill="{bow}"/><circle cx="0" cy="55" r="5" fill="#0284c7"/>"""
+    bob_anim = (
+        '<animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" '
+        'dur="3.6s" repeatCount="indefinite"/>'
+    ) if bob else ""
     return f'<g transform="translate({x} {y}) scale({s})"><g>{bob_anim}{body}</g></g>'
 
 
 def svg(w, h, inner, defs=""):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img">'
-            f'<defs>{defs}</defs>{inner}</svg>')
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img">'
+        f"<defs>{defs}</defs>{inner}</svg>"
+    )
 
 
 def save(name, content):
-    with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\n") as f:
         f.write(content)
 
 
-# ------------------------------------------------------------------ HEADER
 def header():
-    random.seed(7)
-    stars = ""
-    for _ in range(70):
-        x, y, r = random.randint(8, 1190), random.randint(6, 300), random.choice([0.8, 1.1, 1.5, 2])
-        d, b = random.choice([2.2, 3, 3.8, 4.5]), round(random.random() * 3, 1)
-        stars += (f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff"><animate attributeName="opacity" '
-                  f'values="0.15;1;0.15" dur="{d}s" begin="{b}s" repeatCount="indefinite"/></circle>')
-    defs = '''
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f0c29"/><stop offset="0.55" stop-color="#2b2461"/><stop offset="1" stop-color="#4a2c6d"/></linearGradient>
-<linearGradient id="nm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f9a8d4"/><stop offset="1" stop-color="#93c5fd"/></linearGradient>
-<clipPath id="rev"><rect x="70" y="248" width="0" height="42"><animate attributeName="width" from="0" to="760" dur="3.2s" begin="0.6s" fill="freeze"/></rect></clipPath>
-<clipPath id="card"><rect width="1200" height="320" rx="22"/></clipPath>'''
-    inner = f'''<g clip-path="url(#card)"><rect width="1200" height="320" fill="url(#bg)"/>{stars}
-<circle cx="1010" cy="150" r="130" fill="#f9a8d4" opacity="0.07"/><circle cx="1010" cy="150" r="190" fill="#93c5fd" opacity="0.05"/>
-<path d="M0 300 Q300 270 600 296 T1200 288 V320 H0 Z" fill="#1b1647" opacity="0.8"/>
-<text x="70" y="62" font-family="{FONT}" font-size="20" fill="#7dd3fc">~/portfolio $ whoami</text>
-<text x="68" y="140" font-family="{SANS}" font-size="76" font-weight="800" fill="url(#nm)">Vivek Kumar</text>
-<text x="70" y="194" font-family="{SANS}" font-size="38" font-weight="700" fill="#fbcfe8">Software Engineer</text>
-<text x="70" y="228" font-family="{SANS}" font-size="20" font-style="italic" fill="#c4b5fd">Java · Python · Data Structures &amp; Algorithms</text>
-<g clip-path="url(#rev)"><text x="70" y="274" font-family="{FONT}" font-size="23" fill="#fde68a">turning problems into working systems_</text></g>
-{heart(880, 70, 0.8, "#f472b6", 3.1, 0)}{heart(1120, 105, 0.6, "#c4b5fd", 2.6, 0.7)}{heart(930, 230, 0.5, "#93c5fd", 3.6, 1.2)}
-<text x="1100" y="215" font-family="{FONT}" font-size="30" fill="#7dd3fc" opacity="0.8">&lt;/&gt;
-<animate attributeName="opacity" values="0.3;0.9;0.3" dur="3s" repeatCount="indefinite"/></text>
-{teddy(1010, 88, 1.0, glasses=True, wave=True)}
-</g>'''
-    save("header.svg", svg(1200, 320, inner, defs))
+    defs = (
+        grid_pattern("hgrid", 36, "#141d2e")
+        + '<linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0" stop-color="{BG}"/><stop offset="1" stop-color="#0f172a"/></linearGradient>'
+        '<radialGradient id="hglow" cx="0.82" cy="0.45" r="0.35">'
+        f'<stop offset="0" stop-color="{ACCENT}" stop-opacity="0.16"/>'
+        f'<stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/></radialGradient>'
+        '<clipPath id="hcard"><rect width="1200" height="250" rx="18"/></clipPath>'
+    )
+    chips = [
+        ("JAVA · SPRING BOOT", 56, 174),
+        ("PYTHON · FASTAPI · DJANGO", 232, 212),
+        ("NODE · EXPRESS · MONGODB", 460, 210),
+    ]
+    chip_svg = ""
+    for label, x, w in chips:
+        chip_svg += (
+            f'<rect x="{x}" y="190" width="{w}" height="28" rx="6" fill="{PANEL}" stroke="{BORDER}"/>'
+            f'<text x="{x + w / 2:.0f}" y="208" text-anchor="middle" font-family="{FONT}" '
+            f'font-size="11" letter-spacing="0.8" fill="{MUTED}">{label}</text>'
+        )
+
+    inner = f"""<g clip-path="url(#hcard)">
+<rect width="1200" height="250" fill="url(#hbg)"/>
+<rect width="1200" height="250" fill="url(#hgrid)"/>
+<rect width="1200" height="250" fill="url(#hglow)"/>
+<rect x="0.5" y="0.5" width="1199" height="249" rx="18" fill="none" stroke="{BORDER}"/>
+<circle cx="58" cy="36" r="5" fill="{EMERALD}"><animate attributeName="opacity" values="1;0.4;1" dur="2.8s" repeatCount="indefinite"/></circle>
+<text x="74" y="40" font-family="{FONT}" font-size="12.5" letter-spacing="1.4" fill="{ACCENT}">VIVEKTYAGI05 // SYSTEMS &amp; BACKEND WORKBENCH</text>
+<text x="56" y="102" font-family="{SANS}" font-size="56" font-weight="800" fill="{INK}">Vivek Kumar</text>
+<text x="56" y="142" font-family="{SANS}" font-size="22" font-weight="600" fill="#cbd5e1">Building systems. Solving problems. Engineering what&apos;s next.</text>
+<text x="56" y="170" font-family="{FONT}" font-size="13.5" fill="{SUBTLE}">Backend architecture · transactional integrity · data pipelines · Teddy automation</text>
+{chip_svg}
+<rect x="850" y="28" width="306" height="194" rx="14" fill="{SURFACE}" stroke="{BORDER}"/>
+<text x="872" y="54" font-family="{FONT}" font-size="11" letter-spacing="1.2" fill="{SUBTLE}">RUNTIME // TEDDY</text>
+<line x1="870" y1="66" x2="1136" y2="66" stroke="{BORDER}"/>
+<text x="872" y="92" font-family="{FONT}" font-size="12" fill="{MUTED}">registry  : 4 verified</text>
+<text x="872" y="114" font-family="{FONT}" font-size="12" fill="{MUTED}">patrol    : http probe</text>
+<text x="872" y="136" font-family="{FONT}" font-size="12" fill="{MUTED}">integrity : gated ci</text>
+<text x="872" y="158" font-family="{FONT}" font-size="12" fill="{EMERALD}">status    : active</text>
+{teddy(1078, 102, 0.56, mood="happy", wave=True, bob=True)}
+</g>"""
+    save("header.svg", svg(1200, 250, inner, defs))
 
 
-# ------------------------------------------------------------------ FOOTER
 def footer():
-    random.seed(11)
-    stars = "".join(f'<circle cx="{random.randint(10,1190)}" cy="{random.randint(8,200)}" r="1.3" fill="#fff"><animate attributeName="opacity" values="0.1;0.9;0.1" dur="{random.choice([2,3,4])}s" repeatCount="indefinite"/></circle>' for _ in range(45))
-    zs = "".join(f'''<text x="{x}" y="96" font-family="{SANS}" font-size="{sz}" font-weight="800" fill="#c4b5fd" opacity="0">z
-<animate attributeName="opacity" values="0;1;0" dur="3.6s" begin="{b}s" repeatCount="indefinite"/>
-<animateTransform attributeName="transform" type="translate" values="0 0;14 -46" dur="3.6s" begin="{b}s" repeatCount="indefinite"/></text>''' for x, sz, b in [(962, 22, 0), (984, 28, 1.2), (1010, 34, 2.4)])
-    defs = '<linearGradient id="fb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f0c29"/><stop offset="1" stop-color="#3b2a6d"/></linearGradient>'
-    inner = f'''<rect width="1200" height="260" rx="22" fill="url(#fb)"/>{stars}
-<text x="80" y="100" font-family="{SANS}" font-size="34" font-weight="800" fill="#fbcfe8">Thanks for stopping by!</text>
-<text x="80" y="144" font-family="{FONT}" font-size="19" fill="#c7d2fe">learn in public · build for real · commit early</text>
-<text x="80" y="184" font-family="{FONT}" font-size="19" fill="#fde68a">Open to internships and collaboration.</text>
-{heart(640, 70, 0.55, "#f472b6", 3, 0)}{heart(700, 190, 0.4, "#93c5fd", 3.4, 0.8)}
-{teddy(900, 84, 0.95, mood="happy", bob=False, bow="#8b5cf6")}{zs}
-{paw(1060, 210, 1.2, "#a5b4fc", 0.5)}{paw(1110, 180, 1.0, "#fda4af", 0.5)}'''
-    save("footer.svg", svg(1200, 260, inner, defs))
+    defs = (
+        grid_pattern("fgrid", 32, "#141d2e")
+        + '<clipPath id="fcard"><rect width="1200" height="116" rx="16"/></clipPath>'
+    )
+    inner = f"""<g clip-path="url(#fcard)">
+<rect width="1200" height="116" fill="{BG}"/>
+<rect width="1200" height="116" fill="url(#fgrid)"/>
+<rect x="0.5" y="0.5" width="1199" height="115" rx="16" fill="none" stroke="{BORDER}"/>
+<text x="48" y="48" font-family="{SANS}" font-size="20" font-weight="700" fill="{INK}">Less noise. More engineering.</text>
+<text x="48" y="76" font-family="{FONT}" font-size="13" fill="{MUTED}">Explore docs/adr for architecture decisions, data/registry.json for evidence, and docs/INCIDENTS.md for failure postmortems.</text>
+{teddy(1108, 44, 0.42, mood="happy", wave=False, bob=False)}
+</g>"""
+    save("footer.svg", svg(1200, 116, inner, defs))
 
 
-# ------------------------------------------------------------------ SOCIAL PREVIEW
 def social_preview():
-    """1280x640 card for GitHub Settings -> Social preview (shown when the repo or profile link is shared)."""
-    random.seed(21)
-    stars = "".join(f'<circle cx="{random.randint(10,1270)}" cy="{random.randint(10,630)}" r="{random.choice([1,1.4,2])}" fill="#fff" opacity="{random.choice([0.3,0.5,0.8])}"/>' for _ in range(80))
-    defs = ('<linearGradient id="sp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f0c29"/><stop offset="0.6" stop-color="#2b2461"/><stop offset="1" stop-color="#4a2c6d"/></linearGradient>'
-            '<linearGradient id="spn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="0.7" stop-color="#f9a8d4"/><stop offset="1" stop-color="#93c5fd"/></linearGradient>')
-    inner = f'''<rect width="1280" height="640" fill="url(#sp)"/>{stars}
-<circle cx="1020" cy="330" r="230" fill="#f9a8d4" opacity="0.07"/>
-<text x="90" y="150" font-family="{FONT}" font-size="28" fill="#7dd3fc">~/portfolio $ whoami</text>
-<text x="86" y="260" font-family="{SANS}" font-size="112" font-weight="800" fill="url(#spn)">Vivek Kumar</text>
-<text x="90" y="330" font-family="{SANS}" font-size="50" font-weight="700" fill="#fde68a">Software Engineer</text>
-<text x="90" y="395" font-family="{FONT}" font-size="30" fill="#c7d2fe">Java · Python · Data Structures &amp; Algorithms</text>
-<text x="90" y="445" font-family="{FONT}" font-size="30" fill="#c7d2fe">React · Node.js · MongoDB · Docker</text>
-<text x="90" y="540" font-family="{SANS}" font-size="30" font-style="italic" fill="#f9a8d4">turning problems into working systems</text>
-{teddy(1010, 150, 1.9, mood="happy", wave=True, bob=False)}'''
+    """1280x640 card for GitHub Settings -> Social preview."""
+    defs = (
+        grid_pattern("spgrid", 40, "#141d2e")
+        + '<radialGradient id="spglow" cx="0.8" cy="0.5" r="0.45">'
+        f'<stop offset="0" stop-color="{ACCENT}" stop-opacity="0.18"/>'
+        f'<stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/></radialGradient>'
+    )
+    inner = f"""<rect width="1280" height="640" fill="{BG}"/>
+<rect width="1280" height="640" fill="url(#spgrid)"/>
+<rect width="1280" height="640" fill="url(#spglow)"/>
+<circle cx="96" cy="110" r="7" fill="{EMERALD}"/>
+<text x="118" y="116" font-family="{FONT}" font-size="22" letter-spacing="2" fill="{ACCENT}">VIVEKTYAGI05 // ENGINEERING PORTFOLIO</text>
+<text x="90" y="236" font-family="{SANS}" font-size="96" font-weight="800" fill="{INK}">Vivek Kumar</text>
+<text x="90" y="306" font-family="{SANS}" font-size="34" font-weight="600" fill="#cbd5e1">Building systems. Solving problems. Engineering what&apos;s next.</text>
+<text x="90" y="390" font-family="{FONT}" font-size="24" fill="{MUTED}">Java · Spring Boot · Python · FastAPI · Django · Node.js · MongoDB</text>
+<text x="90" y="440" font-family="{FONT}" font-size="24" fill="{SUBTLE}">MediCore HMS · CrowdSense · AI Generator · Collab-X · Teddy Engine</text>
+{teddy(1040, 220, 1.65, mood="happy", wave=True, bob=False)}"""
     save("social-preview.svg", svg(1280, 640, inner, defs))
 
 
 def build_all():
-    header(); footer(); social_preview()
+    header()
+    footer()
+    social_preview()
     return os.path.abspath(OUT)
 
 
