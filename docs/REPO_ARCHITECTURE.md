@@ -2,8 +2,8 @@
 
 ```text
 vivektyagi05/
-├── README.md                    # visual-first engineering portfolio (cards + Teddy Engine + stack)
-├── teddy.config.json            # single config for featured projects, demos, stack, thresholds
+├── README.md                    # minimal developer profile + compact Teddy Engine section
+├── teddy.config.json            # single config for registry projects, demos, thresholds
 ├── teddy/                       # Teddy engine (Python, standard library only)
 │   ├── __main__.py              #   CLI: build | render | validate | patrol | alerts | lesson | guestbook | commit-message
 │   ├── engine.py                #   config validation -> source refresh -> state -> render -> integrity gate
@@ -12,8 +12,8 @@ vivektyagi05/
 │   ├── registry.py              #   canonical project evidence registry validator
 │   ├── incidents.py             #   structured failure learning validator & Markdown renderer
 │   ├── mood.py                  #   positive-only mood rules
-│   ├── svg.py                   #   unified dark engineering SVG cards, Teddy telemetry & stack visuals
-│   ├── art.py                   #   design system tokens, Debug Teddy mark, hero, footer & social preview
+│   ├── svg.py                   #   self-hosted dark-theme SVG telemetry & internal reporting assets
+│   ├── art.py                   #   design system tokens, hero, closing visual & social preview
 │   ├── readme.py                #   marker-based README updates and integrity validation
 │   ├── git_ops.py               #   commit attribution verification & conventional commit classification
 │   ├── guestbook.py             #   sanitiser and issue processing

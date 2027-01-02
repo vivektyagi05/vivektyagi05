@@ -1,12 +1,12 @@
 # Teddy Engine
 
-Teddy is a standard-library Python automation, reliability, and validation engine. It separates background intelligence gathering and monitoring from a concise, visual-first public `README.md`.
+Teddy is a standard-library Python automation, reliability, and validation engine. It keeps background intelligence, monitoring, and validation independent from the concise public `README.md`.
 
 ## Automation jobs
 
 | Job | Schedule | Responsibility | Commit policy |
 |---|---|---|---|
-| Repository intelligence | Daily (`20 3 * * *`) | Fetch GitHub user, owned/external project metadata, contribution calendar, and optional LeetCode stats; render SVG assets, incidents log, and managed README blocks | Only when verified data or generated content changes |
+| Repository intelligence | Daily (`20 3 * * *`) | Fetch GitHub user, owned/external project metadata, contribution calendar, and optional LeetCode stats; render SVG assets, incidents log, and Teddy README block | Only when verified data or generated content changes |
 | Service patrol | Every 6 hours (`20 */6 * * *`) | Probe configured URLs, retry temporary failures, track incident/recovery durations, and update monitoring confidence | Only on meaningful health-state transitions or initial checks |
 | CI | Pull requests and pushes to `main` | Compile Python, run `python -m teddy validate`, and run unit/regression tests | Read-only |
 | Guestbook | New issue + daily safety net | Sanitise and store guestbook entries in `data/guestbook.json` | Only when a valid new entry is added |
@@ -17,11 +17,11 @@ Teddy is a standard-library Python automation, reliability, and validation engin
 - `401`, `403`, and `429` are classified as `degraded`: the host answered, but the application is not considered healthy.
 - Other `4xx`, `5xx`, invalid URLs, timeouts, DNS errors, and TLS errors are classified as `down`.
 - Consecutive failures are capped at `down_after` (`2`) per patrol run. Recovery resets `fails` to `0` and records `recovery_seconds`.
-- Statistical confidence (`unverified`, `snapshot`, `low`, `medium`, `high`) reflects recorded observations. Teddy avoids fabricating uptime percentages from sparse checks.
+- Statistical confidence (`unverified`, `snapshot`, `low`, `medium`, `high`) reflects recorded observations. Teddy avoids fabricating uptime percentages from sparse checks and marks stale or offline snapshots explicitly.
 
 ## Evidence registry & incident learning
 
-- [data/registry.json](../data/registry.json) tracks verifiable module paths, test runners, and explicit limitations for the four featured projects, validated 1-to-1 against `teddy.config.json`.
+- [data/registry.json](../data/registry.json) tracks verifiable module paths, test runners, and explicit limitations for configured projects, validated 1-to-1 against `teddy.config.json`.
 - [data/incidents.json](../data/incidents.json) captures real repository failures, root causes, and regression tests, rendered to [docs/INCIDENTS.md](INCIDENTS.md).
 - Architecture Decision Records live under [docs/adr/](adr/README.md) and reproducible benchmarks under [docs/experiments/](experiments/README.md).
 
@@ -29,10 +29,9 @@ Teddy is a standard-library Python automation, reliability, and validation engin
 
 `python -m teddy validate` and `render_all()` verify:
 - No obsolete `recent-repositories` or `recent-activity` blocks or headings exist.
-- No personal academic resume clutter (e.g., CGPA, Education, Certifications) leaks back into the portfolio README.
+- No project showcase blocks, individual monitored project names, or resume-style sections leak into `README.md`.
 - All marker blocks (`<!-- teddy:<name>:start/end -->`) are balanced and non-duplicated.
 - All local file/image links in `README.md` resolve to existing repository files.
-- All configured featured projects and repository URLs are present in `README.md`.
 
 ## Run locally
 
