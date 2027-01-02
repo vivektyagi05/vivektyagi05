@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "projects": [
+    {
+      "key": "medicore",
+      "name": "MediCore HMS",
+      "repository": "https://github.com/vivektyagi05/MediCore-HMS",
+      "stack": ["React", "Express", "MongoDB", "Socket.IO", "Razorpay"],
+      "adr": "docs/adr/0004-transactional-integrity-across-projects.md",
+      "evidence": {
+        "modules": [
+          "backend/middleware/authMiddleware.js",
+          "backend/middleware/roleMiddleware.js",
+          "backend/payments/paymentGateway.js",
+          "backend/socket/"
+        ],
+        "tests": "backend/tests/run-all.mjs",
+        "verified_claims": [
+          "JWT authentication and role-based access middleware across patient, doctor, and admin operations",
+          "Payment, wallet, refund, and reconciliation lifecycle separated behind gateway adapter",
+          "Socket.IO real-time messaging and presence infrastructure"
+        ]
+      },
+      "limitations": [
+        "Live Razorpay sandbox settlement and production MongoDB cluster load behavior are not verified in this profile repository's CI."
+      ]
+    },
+    {
+      "key": "crowdsense",
+      "name": "CrowdSense",
+      "repository": "https://github.com/vivektyagi05/CrowdSense",
+      "stack": ["FastAPI", "SQLite", "React", "MapLibre"],
+      "adr": "docs/adr/0004-transactional-integrity-across-projects.md",
+      "evidence": {
+        "modules": [
+          "backend/app/gtfs/importer.py",
+          "backend/app/routing/",
+          "backend/app/services/",
+          "frontend/"
+        ],
+        "tests": "backend/tests/ (pytest) & frontend/ (Vitest)",
+        "verified_claims": [
+          "Staged, validated, atomic SQLite GTFS feed importer with rollback backup",
+          "Direct and one-transfer scheduled bus journey search with coordinate-based transfer checks",
+          "FastAPI REST API paired with React and MapLibre GL JS frontend"
+        ]
+      },
+      "limitations": [
+        "Static GTFS timetable only; real-time vehicle GPS and live ETM passenger crowd telemetry are not connected."
+      ]
+    },
+    {
+      "key": "aigen",
+      "name": "AI Generator",
+      "repository": "https://github.com/vivektyagi05/Ai_Generator",
+      "stack": ["Python", "Django", "Redis", "Razorpay", "Groq"],
+      "adr": "docs/adr/0004-transactional-integrity-across-projects.md",
+      "evidence": {
+        "modules": [
+          "accounts/services/credit_service.py",
+          "accounts/services/entitlement_service.py",
+          "accounts/services/subscription_service.py",
+          "accounts/services/payment_service.py"
+        ],
+        "tests": "accounts/tests/ (100 test files)",
+        "verified_claims": [
+          "Atomic CreditTransaction ledger using transaction.atomic() and select_for_update()",
+          "Server-authoritative entitlement gating and Razorpay webhook signature verification",
+          "Brevo email OTP verification, login throttling, and Redis-backed rate limiting"
+        ]
+      },
+      "limitations": [
+        "Documented test concurrency ran against SQLite; PostgreSQL production row locking and live Razorpay sandbox E2E remain environment-dependent."
+      ]
+    },
+    {
+      "key": "collabx",
+      "name": "Collab-X",
+      "repository": "https://github.com/SudarshanAg31/Collab-X",
+      "stack": ["React", "Vite", "Tailwind CSS", "Node.js", "Express", "MongoDB"],
+      "adr": "docs/adr/0004-transactional-integrity-across-projects.md",
+      "evidence": {
+        "modules": [
+          "backend/src/services/crypto.service.js",
+          "backend/src/services/githubOAuth.service.js",
+          "backend/src/controllers/projectController.js",
+          "frontend/src/pages/projects/Discover.jsx",
+          "frontend/src/pages/workspace/WorkspaceLayout.jsx"
+        ],
+        "tests": "No automated test suite configured in backend/package.json or frontend/package.json",
+        "verified_claims": [
+          "Collaborative group project with Express 5 API, Mongoose transactions, and AES-256-GCM encrypted GitHub OAuth tokens",
+          "Individual contribution evidenced by 42 commits building React discovery, application, dashboard, and workspace pages"
+        ]
+      },
+      "limitations": [
+        "Group project hosted under collaborator repository; lacks an automated backend/frontend test suite."
+      ]
+    }
+  ]
+}
