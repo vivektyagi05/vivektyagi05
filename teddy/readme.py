@@ -1,11 +1,33 @@
-"""README block splicing, visual project grid rendering, and README integrity validation."""
+"""README block splicing, Teddy Engine block rendering, and README integrity validation."""
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
-FORBIDDEN_BLOCKS = ("recent-repositories", "recent-activity")
-FORBIDDEN_HEADINGS = ("## recent repositories", "## recent activity", "## education", "## relevant certifications", "## experience")
+FORBIDDEN_BLOCKS = ("recent-repositories", "recent-activity", "projects", "spotlight")
+FORBIDDEN_HEADINGS = (
+    "## recent repositories",
+    "## recent activity",
+    "## featured projects",
+    "## featured systems",
+    "## engineering stack",
+    "## about me",
+    "## education",
+    "## relevant certifications",
+    "## experience",
+)
+FORBIDDEN_TERMS = (
+    "medicore",
+    "crowdsense",
+    "ai generator",
+    "ai_generator",
+    "collab-x",
+    "cgpa",
+    "img.shields.io",
+    "assets/live/stack.svg",
+    "assets/live/cards/",
+    "assets/live/dashboard.svg",
+)
 MARKER_RE = re.compile(r"<!--\s*teddy:([a-z0-9-]+):(start|end)\s*-->")
 MD_LINK_RE = re.compile(r"\[[^\]]*\]\(([^)#\s]+)(?:#[^)\s]*)?\)")
 HTML_SRC_RE = re.compile(r'(?:src|href)="([^"#\s]+)(?:#[^"]*)?"')
@@ -34,7 +56,7 @@ def repo_url(user, repo, owner=None):
 
 
 def render_projects(user, projects, live_urls=()):
-    """Render a compact 2x2 HTML table of clickable SVG architecture cards."""
+    """Retained helper for internal/test rendering; not embedded in public README."""
     cells = []
     for p in projects:
         owner = p.get("owner") or user
@@ -57,8 +79,14 @@ def render_projects(user, projects, live_urls=()):
     return "<table>\n" + "\n".join(rows) + "\n</table>"
 
 
-def render_engine_section(reliability: dict, fresh_count: int, total_sources: int, verified_count: int, total_projects: int) -> str:
-    """Render the compact Teddy Engine visual card plus deep-dive engineering links."""
+def render_engine_section(
+    reliability: dict,
+    fresh_count: int,
+    total_sources: int,
+    verified_count: int,
+    total_projects: int,
+) -> str:
+    """Render the compact Teddy Engine visual plus honest telemetry and documentation links."""
     status_parts = []
     if reliability.get("up"):
         status_parts.append(f"{reliability['up']} up")
@@ -70,19 +98,18 @@ def render_engine_section(reliability: dict, fresh_count: int, total_sources: in
         status_parts.append(f"{reliability['unmonitored']} pending")
     patrol_summary = ", ".join(status_parts) if status_parts else "unverified"
     confidence = reliability.get("confidence", "unverified")
+    freshness = f"{fresh_count}/{total_sources} fresh" if total_sources else "offline"
 
     return (
-        '<img src="assets/live/teddy-live.svg" width="100%" alt="Teddy Engine live architecture and telemetry card." />\n\n'
-        f"<sub>"
-        f"<strong>Patrol:</strong> {patrol_summary} (confidence: <code>{confidence}</code>) · "
-        f"<strong>Sources:</strong> {fresh_count}/{total_sources} fresh · "
-        f"<strong>Registry:</strong> {verified_count}/{total_projects} verified · "
-        f'<a href="docs/TEDDY_SYSTEM.md">System</a> · '
-        f'<a href="data/registry.json">Evidence Registry</a> · '
-        f'<a href="docs/adr/README.md">ADRs</a> · '
-        f'<a href="docs/INCIDENTS.md">Incidents</a> · '
-        f'<a href="docs/experiments/README.md">Experiments</a>'
-        f"</sub>"
+        '<img src="assets/live/teddy-live.svg" width="100%" alt="Teddy Engine telemetry summary card." />\n\n'
+        f"**Telemetry:** Patrol `{patrol_summary}` (confidence: `{confidence}`) · "
+        f"Sources `{freshness}` · Registry `{verified_count}/{total_projects} verified`\n\n"
+        "[System Architecture](docs/TEDDY_SYSTEM.md) · "
+        "[Evidence Registry](data/registry.json) · "
+        "[Live Status](assets/live/patrol.svg) · "
+        "[Architecture Decision Records](docs/adr/README.md) · "
+        "[Incident Reports](docs/INCIDENTS.md) · "
+        "[Engineering Experiments](docs/experiments/README.md)"
     )
 
 
@@ -138,8 +165,14 @@ def validate_readme_integrity(root: Path, text: str, projects=None, user="vivekt
     for heading in FORBIDDEN_HEADINGS:
         if heading in lower:
             errors.append(f"Forbidden heading present in README.md: {heading}")
-    if "cgpa" in lower:
-        errors.append("Personal academic CGPA should not appear in the portfolio README")
+    for term in FORBIDDEN_TERMS:
+        if term in lower:
+            errors.append(f"Forbidden term or oversized asset reference in README.md: {term}")
+
+    if projects:
+        for p in projects:
+            if p.get("name", "").lower() in lower or p.get("repo", "").lower() in lower:
+                errors.append(f"Monitored project name/repo must not appear in README.md: {p['name']}")
 
     seen_starts: dict[str, int] = {}
     seen_ends: dict[str, int] = {}
@@ -170,13 +203,5 @@ def validate_readme_integrity(root: Path, text: str, projects=None, user="vivekt
             continue
         if not resolved.exists():
             errors.append(f"Broken local README link or asset: {target}")
-
-    if projects is not None:
-        for p in projects:
-            expected_url = repo_url(user, p["repo"], owner=p.get("owner"))
-            if p["name"] not in text:
-                errors.append(f"Missing featured project title in README.md: {p['name']}")
-            if expected_url not in text:
-                errors.append(f"Missing featured project URL in README.md: {expected_url}")
 
     return errors

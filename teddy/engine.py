@@ -224,6 +224,7 @@ def render_all(root, cfg, state, now):
     sources = state.get("sources", {})
     total_sources = len(sources)
     fresh_count = sum(1 for info in sources.values() if info.get("status") == "fresh")
+    has_stale = total_sources > 0 and fresh_count < total_sources
     reliability = patrollib.summarize_reliability(patrol_rows, expected_demos=len(cfg.get("demos", [])))
     rel_note = f"confidence: {reliability['confidence']}"
     if reliability.get("avg_up_ms") is not None:
@@ -237,6 +238,7 @@ def render_all(root, cfg, state, now):
             teddy_chips(reliability, fresh_count, total_sources, verified_count, len(projects), display_now),
             display_now,
             reliability=rel_note,
+            stale=has_stale,
         ),
     )
     write_text(live / "patrol.svg", widgets.render_patrol(visible, display_now))
@@ -260,10 +262,6 @@ def render_all(root, cfg, state, now):
 
     readme_path = root / "README.md"
     text = readme_path.read_text(encoding="utf-8").replace("\r\n", "\n")
-    star = rd.spotlight(projects, now.isocalendar()[1])
-    star_live = bool(star) and bool(star.get("live")) and star["live"].rstrip("/") in live_urls
-    text = rd.replace_block(text, "spotlight", rd.render_spotlight(user, star, star_live))
-    text = rd.replace_block(text, "projects", rd.render_projects(user, projects, live_urls))
     text = rd.replace_block(
         text,
         "engine",
