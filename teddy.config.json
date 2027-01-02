@@ -18,32 +18,39 @@
       "name": "MediCore HMS",
       "owner": "vivektyagi05",
       "repo": "MediCore-HMS",
-      "accent": "#7dd3fc",
-      "tagline": "Full-stack Hospital Management System for patient, doctor, administrative, and clinical operations.",
-      "proves": "RBAC, booking integrity, and stateful financial workflows",
+      "accent": "#38bdf8",
+      "tagline": "Hospital operations platform with RBAC, realtime updates, and payment workflows.",
+      "proves": "Transactional booking & refund lifecycle",
+      "diagram": [
+        "React SPA",
+        "JWT + RBAC",
+        "Express API",
+        "Mongo + Razorpay"
+      ],
       "tech": [
         "React",
         "Express",
         "MongoDB",
-        "Socket.IO",
         "Razorpay"
       ],
       "live": "https://medi-core-hms-delta.vercel.app/",
-      "highlights": [
-        "JWT authentication with refresh-session rotation and role-based access control across patient, doctor, and admin workflows.",
-        "Appointment booking integrity, real-time notifications via Socket.IO, and server-verified payment, wallet, refund, and reconciliation lifecycles.",
-        "Automated backend test suite (`backend/tests/run-all.mjs`) covering financial state transitions, duplicate-processing protection, and access boundaries."
-      ]
+      "adr": "docs/adr/0004-transactional-integrity-across-projects.md"
     },
     {
       "key": "crowdsense",
       "name": "CrowdSense",
       "owner": "vivektyagi05",
       "repo": "CrowdSense",
-      "accent": "#fdba74",
+      "accent": "#f59e0b",
       "badge": "Team of 3",
-      "tagline": "Bus journey planner and transit analytics platform built on Delhi static GTFS feeds.",
-      "proves": "GTFS pipeline, geospatial lookup, and large-dataset routing",
+      "tagline": "Transit analytics & bus journey planner built on Delhi static GTFS feeds.",
+      "proves": "Atomic GTFS pipeline & 1-transfer routing",
+      "diagram": [
+        "GTFS ZIP",
+        "Atomic SQLite",
+        "FastAPI",
+        "MapLibre UI"
+      ],
       "tech": [
         "FastAPI",
         "SQLite",
@@ -51,87 +58,82 @@
         "MapLibre"
       ],
       "live": "https://crowd-sense-silk.vercel.app/",
-      "highlights": [
-        "Staged, validated, atomic GTFS importer processing 6,812 stops, 2,554 routes, 65,322 trips, and 2.38M+ stop-times into SQLite.",
-        "Direct and one-transfer scheduled bus journey search with coordinate-based transfer validation and spatial stop/cluster lookup.",
-        "Automated backend (`pytest`) and frontend (`Vitest`) test suites verifying GTFS ingestion, routing, and API contracts."
-      ]
+      "adr": "docs/adr/0004-transactional-integrity-across-projects.md"
     },
     {
       "key": "aigen",
       "name": "AI Generator",
       "owner": "vivektyagi05",
       "repo": "Ai_Generator",
-      "accent": "#5eead4",
-      "tagline": "Credit-based Django AI SaaS platform supporting specialized text and image generation workflows.",
-      "proves": "Atomic credit engine, entitlement gating, and webhook billing",
+      "accent": "#2dd4bf",
+      "tagline": "Credit-based Django AI SaaS with OTP auth, entitlements, and webhook billing.",
+      "proves": "Row-locked credit ledger & 838 tests",
+      "diagram": [
+        "OTP + Auth",
+        "Credit Ledger",
+        "Groq + AI",
+        "Razorpay"
+      ],
       "tech": [
-        "Python",
         "Django",
         "Redis",
         "Razorpay",
         "Groq"
       ],
       "live": "https://ai-generator-k573.onrender.com/home/",
-      "highlights": [
-        "Five specialized generators (Code, Story, Application, Proposal, Photo) plus Chat via Groq/LLaMA and Pollinations with automatic credit refunds on provider failure.",
-        "Email OTP verification via Brevo, IP and email login throttling, Redis-backed rate limiting, and audit-safe account deletion.",
-        "Row-locked `CreditTransaction` ledger (`select_for_update`), server-authoritative plan entitlements, Razorpay signature-verified webhooks, and 838 automated tests."
-      ]
+      "adr": "docs/adr/0004-transactional-integrity-across-projects.md"
     },
     {
       "key": "collabx",
       "name": "Collab-X",
       "owner": "SudarshanAg31",
       "repo": "Collab-X",
-      "accent": "#c4b5fd",
-      "badge": "Group project",
-      "role": "Frontend Contributor (React)",
-      "tagline": "Collaborative developer project management platform with team workspaces and GitHub OAuth integration.",
-      "proves": "Team collaboration workflows and React workspace UI",
+      "accent": "#a78bfa",
+      "badge": "Frontend · 42 commits",
+      "tagline": "Collaborative developer platform with team workspaces and GitHub OAuth.",
+      "proves": "Workspace UI & AES-GCM GitHub integration",
+      "diagram": [
+        "React UI",
+        "Express 5",
+        "MongoDB",
+        "GitHub OAuth"
+      ],
       "tech": [
         "React",
-        "Vite",
-        "Tailwind CSS",
-        "Node.js",
         "Express",
-        "MongoDB"
+        "MongoDB",
+        "Tailwind"
       ],
       "live": "",
-      "highlights": [
-        "Platform features JWT authentication, encrypted GitHub OAuth tokens (AES-256-GCM), a transaction-guarded 2-active-project limit, skill-based project matching, and collaborator invites.",
-        "Individual contribution (42 commits): built React pages and workspace components for project discovery, creation, applications, team members, announcements, meetings, notice board, repository explorer, and commit history."
-      ]
+      "adr": "docs/adr/0004-transactional-integrity-across-projects.md"
     }
   ],
   "stack": {
-    "Languages": [
+    "Core & Backend": [
       "Java",
-      "Python",
-      "JavaScript",
-      "SQL"
-    ],
-    "Backend": [
       "Spring Boot",
       "Spring Security",
-      "Node.js",
-      "Express.js",
+      "Python",
       "FastAPI",
-      "Django"
+      "Django",
+      "Node.js",
+      "Express.js"
     ],
-    "Data & APIs": [
+    "Data & Infra": [
       "MySQL",
       "MongoDB",
       "SQLite",
+      "Redis",
       "REST APIs",
       "JWT",
-      "Socket.IO"
-    ],
-    "Frontend & Tools": [
-      "React",
-      "Git",
-      "GitHub",
+      "Socket.IO",
       "Docker"
+    ],
+    "Practice & Depth": [
+      "DSA (500+ Java)",
+      "Automated Testing",
+      "Transactional Integrity",
+      "ADRs"
     ]
   },
   "demos": [

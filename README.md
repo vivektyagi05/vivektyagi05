@@ -1,104 +1,49 @@
-# Vivek Kumar
+<div align="center">
 
-**Software Developer | Java & Backend Engineering**
+<img src="assets/header.svg" width="100%" alt="Vivek Kumar — Building systems. Solving problems. Engineering what's next." />
 
-[GitHub](https://github.com/vivektyagi05) · [LinkedIn](https://linkedin.com/in/vivektyagi007) · [LeetCode](https://leetcode.com/vivek_tyagi007) · [Email](mailto:thelegendofvivek0001@gmail.com)
+<sub>
+<a href="https://github.com/vivektyagi05">GitHub</a> ·
+<a href="https://linkedin.com/in/vivektyagi007">LinkedIn</a> ·
+<a href="https://leetcode.com/vivek_tyagi007">LeetCode</a> ·
+<a href="mailto:thelegendofvivek0001@gmail.com">Email</a> ·
+<a href="#projects">Projects</a> ·
+<a href="#teddy-engine">Teddy Engine</a> ·
+<a href="docs/adr/README.md">ADRs</a> ·
+<a href="docs/experiments/README.md">Experiments</a>
+</sub>
 
----
+</div>
 
-## About Me
+<a id="projects"></a>
 
-B.Tech Computer Science and Engineering undergraduate at GLA University, Mathura (2024–2028), focused on backend engineering, REST API design, and Data Structures & Algorithms in Java. I build modular backend systems with authentication, role-based access control, transactional data integrity, and automated testing.
-
----
-
-## Technical Skills
-
-| Category | Technologies & Fundamentals |
-|---|---|
-| **Languages** | Java (Primary), Python, JavaScript, SQL |
-| **Backend Frameworks** | Spring Boot, Spring Security, Node.js, Express.js, FastAPI, Django |
-| **Frontend** | React |
-| **Databases** | MySQL, MongoDB, SQLite |
-| **API & Realtime** | REST APIs, JWT, Socket.IO |
-| **Tools** | Git, GitHub, Docker |
-| **Core CS** | DSA, OOP, DBMS, Operating Systems, Computer Networks |
-
----
-
-## Featured Projects
+## Featured Systems
 
 <!-- teddy:projects:start -->
-### 1. MediCore HMS
-
-Full-stack Hospital Management System for patient, doctor, administrative, and clinical operations.
-
-**Stack:** React, Express, MongoDB, Socket.IO, Razorpay  
-**Links:** [Repository](https://github.com/vivektyagi05/MediCore-HMS) · [Live Demo](https://medi-core-hms-delta.vercel.app/) · [Architecture](docs/PROJECTS.md#medicore)
-
-- JWT authentication with refresh-session rotation and role-based access control across patient, doctor, and admin workflows.
-- Appointment booking integrity, real-time notifications via Socket.IO, and server-verified payment, wallet, refund, and reconciliation lifecycles.
-- Automated backend test suite (`backend/tests/run-all.mjs`) covering financial state transitions, duplicate-processing protection, and access boundaries.
-
-### 2. CrowdSense
-
-Bus journey planner and transit analytics platform built on Delhi static GTFS feeds.
-
-**Stack:** FastAPI, SQLite, React, MapLibre  
-**Links:** [Repository](https://github.com/vivektyagi05/CrowdSense) · [Architecture](docs/PROJECTS.md#crowdsense)
-
-- Staged, validated, atomic GTFS importer processing 6,812 stops, 2,554 routes, 65,322 trips, and 2.38M+ stop-times into SQLite.
-- Direct and one-transfer scheduled bus journey search with coordinate-based transfer validation and spatial stop/cluster lookup.
-- Automated backend (`pytest`) and frontend (`Vitest`) test suites verifying GTFS ingestion, routing, and API contracts.
-
-### 3. AI Generator
-
-Credit-based Django AI SaaS platform supporting specialized text and image generation workflows.
-
-**Stack:** Python, Django, Redis, Razorpay, Groq  
-**Links:** [Repository](https://github.com/vivektyagi05/Ai_Generator) · [Architecture](docs/PROJECTS.md#aigen)
-
-- Five specialized generators (Code, Story, Application, Proposal, Photo) plus Chat via Groq/LLaMA and Pollinations with automatic credit refunds on provider failure.
-- Email OTP verification via Brevo, IP and email login throttling, Redis-backed rate limiting, and audit-safe account deletion.
-- Row-locked `CreditTransaction` ledger (`select_for_update`), server-authoritative plan entitlements, Razorpay signature-verified webhooks, and 838 automated tests.
-
-### 4. Collab-X · _Frontend Contributor (React)_
-
-Collaborative developer project management platform with team workspaces and GitHub OAuth integration.
-
-**Stack:** React, Vite, Tailwind CSS, Node.js, Express, MongoDB  
-**Links:** [Repository](https://github.com/SudarshanAg31/Collab-X) · [Architecture](docs/PROJECTS.md#collabx)
-
-- Platform features JWT authentication, encrypted GitHub OAuth tokens (AES-256-GCM), a transaction-guarded 2-active-project limit, skill-based project matching, and collaborator invites.
-- Individual contribution (42 commits): built React pages and workspace components for project discovery, creation, applications, team members, announcements, meetings, notice board, repository explorer, and commit history.
+<table>
+<tr><td width="50%" valign="top"><a href="https://medi-core-hms-delta.vercel.app/"><img src="assets/live/cards/medicore.svg" width="100%" alt="MediCore HMS: Hospital operations platform with RBAC, realtime updates, and payment workflows." /></a><br/><sub><a href="https://github.com/vivektyagi05/MediCore-HMS">Repository</a> · <a href="https://medi-core-hms-delta.vercel.app/">Live demo</a> · <a href="docs/PROJECTS.md#medicore">Architecture</a> · <a href="docs/adr/0004-transactional-integrity-across-projects.md">ADR</a></sub></td><td width="50%" valign="top"><a href="https://github.com/vivektyagi05/CrowdSense"><img src="assets/live/cards/crowdsense.svg" width="100%" alt="CrowdSense: Transit analytics & bus journey planner built on Delhi static GTFS feeds." /></a><br/><sub><a href="https://github.com/vivektyagi05/CrowdSense">Repository</a> · <a href="docs/PROJECTS.md#crowdsense">Architecture</a> · <a href="docs/adr/0004-transactional-integrity-across-projects.md">ADR</a></sub></td></tr>
+<tr><td width="50%" valign="top"><a href="https://github.com/vivektyagi05/Ai_Generator"><img src="assets/live/cards/aigen.svg" width="100%" alt="AI Generator: Credit-based Django AI SaaS with OTP auth, entitlements, and webhook billing." /></a><br/><sub><a href="https://github.com/vivektyagi05/Ai_Generator">Repository</a> · <a href="docs/PROJECTS.md#aigen">Architecture</a> · <a href="docs/adr/0004-transactional-integrity-across-projects.md">ADR</a></sub></td><td width="50%" valign="top"><a href="https://github.com/SudarshanAg31/Collab-X"><img src="assets/live/cards/collabx.svg" width="100%" alt="Collab-X: Collaborative developer platform with team workspaces and GitHub OAuth." /></a><br/><sub><a href="https://github.com/SudarshanAg31/Collab-X">Repository</a> · <a href="docs/PROJECTS.md#collabx">Architecture</a> · <a href="docs/adr/0004-transactional-integrity-across-projects.md">ADR</a></sub></td></tr>
+</table>
 <!-- teddy:projects:end -->
 
----
+<a id="teddy-engine"></a>
 
-## Java & DSA
+## Teddy Engine
 
-| Area | Project / Proof | Status |
-|---|---|---|
-| **Java & DSA** | 500+ LeetCode problems solved in Java ([LeetCode](https://leetcode.com/vivek_tyagi007) · [Repository](https://github.com/vivektyagi05/LEET_CODE_QUESTIONS)) | Practising |
-| **Spring Boot** | [Smart Attendance System](https://github.com/vivektyagi05/Smart-Attendance-System) — role-based attendance prototype | Learning by building |
-| **Core Java & OOP** | [Student Management System](https://github.com/vivektyagi05/CodeAlpha_StudentManagementSystem) (Swing + MySQL), [Hotel Reservation System](https://github.com/vivektyagi05/CodeAlpha_HotelReservationSystem) | Completed |
+<!-- teddy:engine:start -->
+<img src="assets/live/teddy-live.svg" width="100%" alt="Teddy Engine live architecture and telemetry card." />
 
----
+<sub><strong>Patrol:</strong> 2 up, 2 down, 1 pending (confidence: <code>snapshot</code>) · <strong>Sources:</strong> 6/6 fresh · <strong>Registry:</strong> 4/4 verified · <a href="docs/TEDDY_SYSTEM.md">System</a> · <a href="data/registry.json">Evidence Registry</a> · <a href="docs/adr/README.md">ADRs</a> · <a href="docs/INCIDENTS.md">Incidents</a> · <a href="docs/experiments/README.md">Experiments</a></sub>
+<!-- teddy:engine:end -->
 
-## Experience
+<a id="stack"></a>
 
-**Java Developer Intern (Virtual)** — CodeAlpha · *February 2026*
-- Built Core Java and object-oriented desktop/console applications backed by MySQL, implementing modular CRUD workflows and reservation state management.
+## Engineering Stack
 
----
+<img src="assets/live/stack.svg" width="100%" alt="Engineering stack: Java, Spring Boot, Python, FastAPI, Django, Node.js, Express, MySQL, MongoDB, SQLite, Redis, Docker, and DSA." />
 
-## Education
+<div align="center">
 
-**B.Tech in Computer Science and Engineering** — GLA University, Mathura *(2024–2028)*
-- CGPA: 7.3
+<img src="assets/footer.svg" width="100%" alt="Less noise. More engineering." />
 
----
-
-## Relevant Certifications
-
-- **Java Programming Virtual Internship Certificate** — CodeAlpha *(February 2026)*
+</div>

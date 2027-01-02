@@ -1,15 +1,16 @@
-"""The Teddy engine: validate -> fetch -> patrol -> decide mood -> render -> validate README."""
+"""The Teddy engine: validate -> fetch -> patrol -> registry -> render -> verify README."""
 from __future__ import annotations
 
 import copy
 import os
-from datetime import timedelta
 from pathlib import Path
 
 from . import github as gh
+from . import incidents as inc_lib
 from . import mood as moodlib
 from . import patrol as patrollib
 from . import readme as rd
+from . import registry as reg_lib
 from . import svg as widgets
 from .util import IST, ROOT, iso, parse_iso, read_json, utcnow, write_json, write_text
 
@@ -166,22 +167,26 @@ def refresh_state(cfg, state, now, token, *, patrol=True, leetcode=True):
     return state
 
 
-def teddy_chips(visible, repos, activity, documented, aliases, now):
-    chips = []
-    if visible:
-        chips.append(("LIVE APPS", f"{len(visible)} verified"))
-    active_repos = [r for r in repos if r.get("pushed_at") and now - parse_iso(r["pushed_at"]) <= timedelta(days=21)]
-    if active_repos:
-        latest = max(active_repos, key=lambda r: r["pushed_at"])
-        chips.append(("NOW BUILDING", display_name(latest["name"], aliases)))
-    pushes = activity.get("pushes_7d", 0)
-    if pushes > 0:
-        chips.append(("THIS WEEK", f"{pushes} push" + ("" if pushes == 1 else "es")))
-    chips.append(("REPO DISCOVERABILITY", f"{documented}/{len(repos)}"))
-    return chips[:3] + [("UPDATED", now.astimezone(IST).strftime("%d %b, %I:%M %p IST"))]
+def teddy_chips(reliability, fresh_count, total_sources, verified_count, total_projects, now):
+    checked = reliability.get("checked", 0)
+    if checked == 0:
+        patrol_chip = "unverified"
+    else:
+        patrol_chip = f"{reliability.get('up', 0)}/{checked} up"
+        if reliability.get("down", 0) > 0:
+            patrol_chip += f" · {reliability['down']} down"
+
+    sources_chip = f"{fresh_count}/{total_sources} fresh" if total_sources else "offline"
+    registry_chip = f"{verified_count}/{total_projects} verified"
+    return [
+        ("PATROL", patrol_chip),
+        ("SOURCES", sources_chip),
+        ("REGISTRY", registry_chip),
+        ("UPDATED", now.astimezone(IST).strftime("%d %b, %I:%M %p IST")),
+    ]
 
 
-def _sync_project_card_svgs(cards_dir: Path, projects: list[dict], live_urls: set[str]) -> None:
+def _sync_project_card_svgs(cards_dir: Path, projects: list[dict], live_urls: set[str], evidence_by_key: dict[str, dict]) -> None:
     expected_files = {f"{p['key']}.svg" for p in projects}
     if cards_dir.exists():
         for existing in cards_dir.glob("*.svg"):
@@ -189,16 +194,17 @@ def _sync_project_card_svgs(cards_dir: Path, projects: list[dict], live_urls: se
                 existing.unlink()
     for p in projects:
         is_live = bool(p.get("live")) and p["live"].rstrip("/") in live_urls
-        write_text(cards_dir / f"{p['key']}.svg", widgets.render_project_card(p, is_live))
+        write_text(cards_dir / f"{p['key']}.svg", widgets.render_project_card(p, is_live, evidence_by_key.get(p["key"])))
 
 
 def render_all(root, cfg, state, now):
     """Pure rendering from saved state, so it also works offline."""
     root = Path(root)
-    user, aliases = cfg["user"], cfg.get("aliases", {})
+    user = cfg["user"]
     live = root / "assets" / "live"
     repos = gh.own_repos(state.get("repos", []), exclude=[cfg.get("profile_repo", "")])
-    visible = visible_demos(state.get("patrol", []), now, cfg.get("patrol", {}).get("show_for_days", 7))
+    patrol_rows = state.get("patrol", [])
+    visible = visible_demos(patrol_rows, now, cfg.get("patrol", {}).get("show_for_days", 7))
     live_urls = {d["url"].rstrip("/") for d in visible}
     activity = state.get("activity", {})
     verdict = moodlib.decide(activity, now, cfg.get("mood"), live_count=len(visible))
@@ -208,10 +214,30 @@ def render_all(root, cfg, state, now):
     lc = (state.get("leetcode") or {}).get("all")
     langs = gh.language_counts(repos)
 
+    projects = cfg.get("projects", [])
+    featured_snaps = state.get("featured_projects") or sync_featured_projects(
+        cfg, state.get("repos", []), state.get("external_repos", {})
+    )
+    evidence_by_key = {item["key"]: item for item in featured_snaps}
+    verified_count = sum(1 for item in featured_snaps if item.get("verified"))
+
+    sources = state.get("sources", {})
+    total_sources = len(sources)
+    fresh_count = sum(1 for info in sources.values() if info.get("status") == "fresh")
+    reliability = patrollib.summarize_reliability(patrol_rows, expected_demos=len(cfg.get("demos", [])))
+    rel_note = f"confidence: {reliability['confidence']}"
+    if reliability.get("avg_up_ms") is not None:
+        rel_note += f" · avg {reliability['avg_up_ms']}ms"
+
     display_now = parse_iso(state["updated_at"]) if state.get("updated_at") else now
     write_text(
         live / "teddy-live.svg",
-        widgets.render_teddy_live(verdict, teddy_chips(visible, repos, activity, documented, aliases, display_now), display_now),
+        widgets.render_teddy_live(
+            verdict,
+            teddy_chips(reliability, fresh_count, total_sources, verified_count, len(projects), display_now),
+            display_now,
+            reliability=rel_note,
+        ),
     )
     write_text(live / "patrol.svg", widgets.render_patrol(visible, display_now))
     pulse_chips = [
@@ -224,9 +250,13 @@ def render_all(root, cfg, state, now):
     ]
     write_text(live / "dashboard.svg", widgets.render_dashboard(pulse_chips, langs, gh.monthly_totals(cal.get("cells")), display_now))
     write_text(live / "stack.svg", widgets.render_stack(cfg.get("stack", {})))
-    projects = cfg.get("projects", [])
-    _sync_project_card_svgs(live / "cards", projects, live_urls)
-    write_text(root / "docs" / "REPO_HEALTH.md", render_health_doc(health, state.get("sources", {})))
+    _sync_project_card_svgs(live / "cards", projects, live_urls, evidence_by_key)
+    write_text(root / "docs" / "REPO_HEALTH.md", render_health_doc(health, sources))
+
+    inc_path = root / "data" / "incidents.json"
+    if inc_path.exists():
+        inc_records = read_json(inc_path, [])
+        write_text(root / "docs" / "INCIDENTS.md", inc_lib.sync_incidents_doc(root, inc_records))
 
     readme_path = root / "README.md"
     text = readme_path.read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -234,6 +264,11 @@ def render_all(root, cfg, state, now):
     star_live = bool(star) and bool(star.get("live")) and star["live"].rstrip("/") in live_urls
     text = rd.replace_block(text, "spotlight", rd.render_spotlight(user, star, star_live))
     text = rd.replace_block(text, "projects", rd.render_projects(user, projects, live_urls))
+    text = rd.replace_block(
+        text,
+        "engine",
+        rd.render_engine_section(reliability, fresh_count, total_sources, verified_count, len(projects)),
+    )
     text = rd.replace_block(text, "lessons", rd.render_lessons(read_json(root / "data" / "lessons.json", [])))
     text = rd.replace_block(text, "guestbook", rd.render_guestbook(read_json(root / "data" / "guestbook.json", [])))
 
@@ -272,10 +307,21 @@ def render_health_doc(health, sources=None):
 
 
 def validate_repo(root=ROOT) -> list[str]:
-    """Validate configuration, state JSON, and README integrity."""
+    """Validate configuration, project evidence registry, incident log, and README integrity."""
     root = Path(root)
     cfg = read_json(root / "teddy.config.json", None)
     errors = validate_config(cfg)
+
+    reg_path = root / "data" / "registry.json"
+    if reg_path.exists() and isinstance(cfg, dict):
+        registry = read_json(reg_path, None)
+        errors.extend(reg_lib.validate_registry(registry, cfg))
+
+    inc_path = root / "data" / "incidents.json"
+    if inc_path.exists():
+        incidents = read_json(inc_path, None)
+        errors.extend(inc_lib.validate_incidents(incidents))
+
     readme_path = root / "README.md"
     if not readme_path.exists():
         errors.append("README.md is missing")
