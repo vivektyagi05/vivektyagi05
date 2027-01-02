@@ -4,12 +4,16 @@ from __future__ import annotations
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 
 from .util import UA, iso
 
 
 def _fetch(url, timeout):
-    """Return (http_status, milliseconds). Raises on network errors."""
+    """Return (http_status, milliseconds). Raises on network errors or invalid schemes."""
+    parsed = urlsplit(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError(f"Invalid HTTP URL: {url}")
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,*/*"})
     start = time.monotonic()
     try:
@@ -17,6 +21,10 @@ def _fetch(url, timeout):
             resp.read(1024)
             code = resp.status
     except urllib.error.HTTPError as err:
+        try:
+            err.read(256)
+        finally:
+            err.close()
         code = err.code
     return code, int((time.monotonic() - start) * 1000)
 
@@ -33,6 +41,9 @@ def classify(code, success_codes=None):
 
 def check(url, *, timeout=45, attempts=2, retry_wait=4, success_codes=None,
           fetch=_fetch, sleep=time.sleep):
+    parsed = urlsplit(url or "")
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return {"status": "down", "code": None, "ms": None, "error": "InvalidURL"}
     attempts = max(1, int(attempts))
     last_error, code, ms, final_status = "", None, None, "down"
     for attempt in range(attempts):
