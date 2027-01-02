@@ -1,4 +1,4 @@
-"""Design system tokens and SVG artwork: Debug Teddy, dark technical hero, footer, and social preview."""
+"""Design system tokens and SVG artwork: Debug Teddy, blueprint hero, abstract network footer, and social preview."""
 from __future__ import annotations
 
 import os
@@ -25,11 +25,11 @@ FONT = "'JetBrains Mono','Fira Code','Cascadia Code',Consolas,monospace"
 SANS = "'Inter','Segoe UI',system-ui,-apple-system,sans-serif"
 
 
-def grid_pattern(pid="grid", step=32, stroke="#172033"):
+def grid_pattern(pid="grid", step=32, stroke="#151f32"):
     return (
         f'<pattern id="{pid}" width="{step}" height="{step}" patternUnits="userSpaceOnUse">'
         f'<path d="M {step} 0 L 0 0 0 {step}" fill="none" stroke="{stroke}" stroke-width="1"/>'
-        f"</pattern>"
+        "</pattern>"
     )
 
 
@@ -113,7 +113,7 @@ def teddy(x, y, s=1.0, mood="happy", glasses=True, wave=False, bob=True, bow="#3
 {mouth}{eyes}{specs}{extras}
 <path d="M0 55 L-16 45 L-16 65 Z" fill="{bow}"/><path d="M0 55 L16 45 L16 65 Z" fill="{bow}"/><circle cx="0" cy="55" r="5" fill="#0284c7"/>"""
     bob_anim = (
-        '<animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" '
+        '<animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" '
         'dur="3.6s" repeatCount="indefinite"/>'
     ) if bob else ""
     return f'<g transform="translate({x} {y}) scale({s})"><g>{bob_anim}{body}</g></g>'
@@ -132,66 +132,97 @@ def save(name, content):
         f.write(content)
 
 
+def _network_motif(nodes, edges, stroke_op=0.45):
+    parts = ""
+    for x1, y1, x2, y2 in edges:
+        parts += f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{BORDER}" stroke-width="1.4" opacity="0.9"/>'
+    for x, y, r, color in nodes:
+        parts += (
+            f'<circle cx="{x}" cy="{y}" r="{r + 4}" fill="{color}" opacity="0.12"/>'
+            f'<circle cx="{x}" cy="{y}" r="{r}" fill="{SURFACE}" stroke="{color}" stroke-width="1.6" opacity="{stroke_op + 0.45:.2f}"/>'
+        )
+    return parts
+
+
 def header():
+    """Minimal dark blueprint header with subtle geometric architecture motif (no giant mascot/text)."""
     defs = (
-        grid_pattern("hgrid", 36, "#141d2e")
+        grid_pattern("hgrid", 30, "#141e30")
         + '<linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1">'
         f'<stop offset="0" stop-color="{BG}"/><stop offset="1" stop-color="#0f172a"/></linearGradient>'
-        '<radialGradient id="hglow" cx="0.82" cy="0.45" r="0.35">'
-        f'<stop offset="0" stop-color="{ACCENT}" stop-opacity="0.16"/>'
+        '<radialGradient id="hglow" cx="0.78" cy="0.5" r="0.38">'
+        f'<stop offset="0" stop-color="{ACCENT}" stop-opacity="0.14"/>'
         f'<stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/></radialGradient>'
-        '<clipPath id="hcard"><rect width="1200" height="250" rx="18"/></clipPath>'
+        '<clipPath id="hcard"><rect width="1200" height="172" rx="14"/></clipPath>'
     )
-    chips = [
-        ("JAVA · SPRING BOOT", 56, 174),
-        ("PYTHON · FASTAPI · DJANGO", 232, 212),
-        ("NODE · EXPRESS · MONGODB", 460, 210),
+    nodes = [
+        (780, 56, 5, ACCENT),
+        (890, 38, 4, MUTED),
+        (910, 114, 6, ACCENT),
+        (1020, 62, 5, EMERALD),
+        (1055, 132, 4, MUTED),
+        (1130, 86, 5, ACCENT),
     ]
-    chip_svg = ""
-    for label, x, w in chips:
-        chip_svg += (
-            f'<rect x="{x}" y="190" width="{w}" height="28" rx="6" fill="{PANEL}" stroke="{BORDER}"/>'
-            f'<text x="{x + w / 2:.0f}" y="208" text-anchor="middle" font-family="{FONT}" '
-            f'font-size="11" letter-spacing="0.8" fill="{MUTED}">{label}</text>'
-        )
-
+    edges = [
+        (780, 56, 890, 38),
+        (780, 56, 910, 114),
+        (890, 38, 1020, 62),
+        (910, 114, 1020, 62),
+        (910, 114, 1055, 132),
+        (1020, 62, 1130, 86),
+        (1055, 132, 1130, 86),
+    ]
     inner = f"""<g clip-path="url(#hcard)">
-<rect width="1200" height="250" fill="url(#hbg)"/>
-<rect width="1200" height="250" fill="url(#hgrid)"/>
-<rect width="1200" height="250" fill="url(#hglow)"/>
-<rect x="0.5" y="0.5" width="1199" height="249" rx="18" fill="none" stroke="{BORDER}"/>
-<circle cx="58" cy="36" r="5" fill="{EMERALD}"><animate attributeName="opacity" values="1;0.4;1" dur="2.8s" repeatCount="indefinite"/></circle>
-<text x="74" y="40" font-family="{FONT}" font-size="12.5" letter-spacing="1.4" fill="{ACCENT}">VIVEKTYAGI05 // SYSTEMS &amp; BACKEND WORKBENCH</text>
-<text x="56" y="102" font-family="{SANS}" font-size="56" font-weight="800" fill="{INK}">Vivek Kumar</text>
-<text x="56" y="142" font-family="{SANS}" font-size="22" font-weight="600" fill="#cbd5e1">Building systems. Solving problems. Engineering what&apos;s next.</text>
-<text x="56" y="170" font-family="{FONT}" font-size="13.5" fill="{SUBTLE}">Backend architecture · transactional integrity · data pipelines · Teddy automation</text>
-{chip_svg}
-<rect x="850" y="28" width="306" height="194" rx="14" fill="{SURFACE}" stroke="{BORDER}"/>
-<text x="872" y="54" font-family="{FONT}" font-size="11" letter-spacing="1.2" fill="{SUBTLE}">RUNTIME // TEDDY</text>
-<line x1="870" y1="66" x2="1136" y2="66" stroke="{BORDER}"/>
-<text x="872" y="92" font-family="{FONT}" font-size="12" fill="{MUTED}">registry  : 4 verified</text>
-<text x="872" y="114" font-family="{FONT}" font-size="12" fill="{MUTED}">patrol    : http probe</text>
-<text x="872" y="136" font-family="{FONT}" font-size="12" fill="{MUTED}">integrity : gated ci</text>
-<text x="872" y="158" font-family="{FONT}" font-size="12" fill="{EMERALD}">status    : active</text>
-{teddy(1078, 102, 0.56, mood="happy", wave=True, bob=True)}
+<rect width="1200" height="172" fill="url(#hbg)"/>
+<rect width="1200" height="172" fill="url(#hgrid)"/>
+<rect width="1200" height="172" fill="url(#hglow)"/>
+<rect x="0.5" y="0.5" width="1199" height="171" rx="14" fill="none" stroke="{BORDER}"/>
+<line x1="0" y1="2" x2="1200" y2="2" stroke="{ACCENT}" stroke-width="2" opacity="0.45"/>
+<circle cx="52" cy="50" r="4" fill="{ACCENT}"/>
+<text x="68" y="54" font-family="{FONT}" font-size="12" letter-spacing="1.6" fill="{ACCENT}">VIVEKTYAGI05 // BACKEND &amp; SYSTEMS</text>
+<text x="48" y="100" font-family="{SANS}" font-size="30" font-weight="700" fill="{INK}">Vivek Kumar</text>
+<text x="48" y="130" font-family="{FONT}" font-size="13" fill="{MUTED}">Java · Backend Engineering · Automation &amp; Reliability</text>
+{_network_motif(nodes, edges)}
 </g>"""
-    save("header.svg", svg(1200, 250, inner, defs))
+    save("header.svg", svg(1200, 172, inner, defs))
 
 
 def footer():
+    """Minimal abstract engineering network closing visual matching header.svg."""
     defs = (
-        grid_pattern("fgrid", 32, "#141d2e")
-        + '<clipPath id="fcard"><rect width="1200" height="116" rx="16"/></clipPath>'
+        grid_pattern("fgrid", 30, "#141e30")
+        + '<clipPath id="fcard"><rect width="1200" height="92" rx="14"/></clipPath>'
     )
+    nodes = [
+        (72, 46, 4, ACCENT),
+        (168, 28, 3.5, MUTED),
+        (210, 64, 4, EMERALD),
+        (320, 40, 3.5, ACCENT),
+        (880, 48, 3.5, MUTED),
+        (985, 28, 4, ACCENT),
+        (1035, 64, 3.5, EMERALD),
+        (1128, 44, 4, ACCENT),
+    ]
+    edges = [
+        (72, 46, 168, 28),
+        (72, 46, 210, 64),
+        (168, 28, 320, 40),
+        (210, 64, 320, 40),
+        (320, 40, 880, 48),
+        (880, 48, 985, 28),
+        (880, 48, 1035, 64),
+        (985, 28, 1128, 44),
+        (1035, 64, 1128, 44),
+    ]
     inner = f"""<g clip-path="url(#fcard)">
-<rect width="1200" height="116" fill="{BG}"/>
-<rect width="1200" height="116" fill="url(#fgrid)"/>
-<rect x="0.5" y="0.5" width="1199" height="115" rx="16" fill="none" stroke="{BORDER}"/>
-<text x="48" y="48" font-family="{SANS}" font-size="20" font-weight="700" fill="{INK}">Less noise. More engineering.</text>
-<text x="48" y="76" font-family="{FONT}" font-size="13" fill="{MUTED}">Explore docs/adr for architecture decisions, data/registry.json for evidence, and docs/INCIDENTS.md for failure postmortems.</text>
-{teddy(1108, 44, 0.42, mood="happy", wave=False, bob=False)}
+<rect width="1200" height="92" fill="{BG}"/>
+<rect width="1200" height="92" fill="url(#fgrid)"/>
+<rect x="0.5" y="0.5" width="1199" height="91" rx="14" fill="none" stroke="{BORDER}"/>
+{_network_motif(nodes, edges)}
+<rect x="470" y="31" width="260" height="30" rx="6" fill="{SURFACE}" stroke="{BORDER}"/>
+<text x="600" y="50" text-anchor="middle" font-family="{FONT}" font-size="11.5" letter-spacing="1.4" fill="{MUTED}">VIVEKTYAGI05 · TEDDY ENGINE</text>
 </g>"""
-    save("footer.svg", svg(1200, 116, inner, defs))
+    save("footer.svg", svg(1200, 92, inner, defs))
 
 
 def social_preview():
@@ -199,19 +230,18 @@ def social_preview():
     defs = (
         grid_pattern("spgrid", 40, "#141d2e")
         + '<radialGradient id="spglow" cx="0.8" cy="0.5" r="0.45">'
-        f'<stop offset="0" stop-color="{ACCENT}" stop-opacity="0.18"/>'
+        f'<stop offset="0" stop-color="{ACCENT}" stop-opacity="0.16"/>'
         f'<stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/></radialGradient>'
     )
     inner = f"""<rect width="1280" height="640" fill="{BG}"/>
 <rect width="1280" height="640" fill="url(#spgrid)"/>
 <rect width="1280" height="640" fill="url(#spglow)"/>
 <circle cx="96" cy="110" r="7" fill="{EMERALD}"/>
-<text x="118" y="116" font-family="{FONT}" font-size="22" letter-spacing="2" fill="{ACCENT}">VIVEKTYAGI05 // ENGINEERING PORTFOLIO</text>
+<text x="118" y="116" font-family="{FONT}" font-size="22" letter-spacing="2" fill="{ACCENT}">VIVEKTYAGI05 // SOFTWARE DEVELOPER</text>
 <text x="90" y="236" font-family="{SANS}" font-size="96" font-weight="800" fill="{INK}">Vivek Kumar</text>
-<text x="90" y="306" font-family="{SANS}" font-size="34" font-weight="600" fill="#cbd5e1">Building systems. Solving problems. Engineering what&apos;s next.</text>
-<text x="90" y="390" font-family="{FONT}" font-size="24" fill="{MUTED}">Java · Spring Boot · Python · FastAPI · Django · Node.js · MongoDB</text>
-<text x="90" y="440" font-family="{FONT}" font-size="24" fill="{SUBTLE}">MediCore HMS · CrowdSense · AI Generator · Collab-X · Teddy Engine</text>
-{teddy(1040, 220, 1.65, mood="happy", wave=True, bob=False)}"""
+<text x="90" y="306" font-family="{SANS}" font-size="34" font-weight="600" fill="#cbd5e1">Java &amp; Backend Engineering · Teddy Automation</text>
+<text x="90" y="390" font-family="{FONT}" font-size="24" fill="{MUTED}">Java · Spring Boot · Python · FastAPI · Django · Node.js · Docker</text>
+{teddy(1040, 220, 1.55, mood="happy", wave=True, bob=False)}"""
     save("social-preview.svg", svg(1280, 640, inner, defs))
 
 

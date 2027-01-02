@@ -1,13 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img"><defs><pattern id="spgrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#141d2e" stroke-width="1"/></pattern><radialGradient id="spglow" cx="0.8" cy="0.5" r="0.45"><stop offset="0" stop-color="#38bdf8" stop-opacity="0.18"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient></defs><rect width="1280" height="640" fill="#0b0f19"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img"><defs><pattern id="spgrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#141d2e" stroke-width="1"/></pattern><radialGradient id="spglow" cx="0.8" cy="0.5" r="0.45"><stop offset="0" stop-color="#38bdf8" stop-opacity="0.16"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient></defs><rect width="1280" height="640" fill="#0b0f19"/>
 <rect width="1280" height="640" fill="url(#spgrid)"/>
 <rect width="1280" height="640" fill="url(#spglow)"/>
 <circle cx="96" cy="110" r="7" fill="#34d399"/>
-<text x="118" y="116" font-family="'JetBrains Mono','Fira Code','Cascadia Code',Consolas,monospace" font-size="22" letter-spacing="2" fill="#38bdf8">VIVEKTYAGI05 // ENGINEERING PORTFOLIO</text>
+<text x="118" y="116" font-family="'JetBrains Mono','Fira Code','Cascadia Code',Consolas,monospace" font-size="22" letter-spacing="2" fill="#38bdf8">VIVEKTYAGI05 // SOFTWARE DEVELOPER</text>
 <text x="90" y="236" font-family="'Inter','Segoe UI',system-ui,-apple-system,sans-serif" font-size="96" font-weight="800" fill="#f8fafc">Vivek Kumar</text>
-<text x="90" y="306" font-family="'Inter','Segoe UI',system-ui,-apple-system,sans-serif" font-size="34" font-weight="600" fill="#cbd5e1">Building systems. Solving problems. Engineering what&apos;s next.</text>
-<text x="90" y="390" font-family="'JetBrains Mono','Fira Code','Cascadia Code',Consolas,monospace" font-size="24" fill="#94a3b8">Java · Spring Boot · Python · FastAPI · Django · Node.js · MongoDB</text>
-<text x="90" y="440" font-family="'JetBrains Mono','Fira Code','Cascadia Code',Consolas,monospace" font-size="24" fill="#64748b">MediCore HMS · CrowdSense · AI Generator · Collab-X · Teddy Engine</text>
-<g transform="translate(1040 220) scale(1.65)"><g>
+<text x="90" y="306" font-family="'Inter','Segoe UI',system-ui,-apple-system,sans-serif" font-size="34" font-weight="600" fill="#cbd5e1">Java &amp; Backend Engineering · Teddy Automation</text>
+<text x="90" y="390" font-family="'JetBrains Mono','Fira Code','Cascadia Code',Consolas,monospace" font-size="24" fill="#94a3b8">Java · Spring Boot · Python · FastAPI · Django · Node.js · Docker</text>
+<g transform="translate(1040 220) scale(1.55)"><g>
 <ellipse cx="-27" cy="142" rx="21" ry="16" fill="#b07a4a"/><ellipse cx="27" cy="142" rx="21" ry="16" fill="#b07a4a"/>
 <ellipse cx="-27" cy="144" rx="10" ry="8" fill="#efc9a0"/><ellipse cx="27" cy="144" rx="10" ry="8" fill="#efc9a0"/>
 <ellipse cx="0" cy="96" rx="48" ry="52" fill="#b07a4a"/><ellipse cx="0" cy="102" rx="28" ry="34" fill="#efc9a0"/>

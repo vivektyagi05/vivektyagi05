@@ -22,7 +22,7 @@ def _card(w, h, inner, defs=""):
     return svg(
         w,
         h,
-        f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="16" fill="{SURFACE}" stroke="{BORDER}"/>{inner}',
+        f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="14" fill="{SURFACE}" stroke="{BORDER}"/>{inner}',
         defs,
     )
 
@@ -37,63 +37,60 @@ def _chip_row(chips, x0, y, total_w, h, accent, label_size=10):
     out = ""
     for i, (label, value) in enumerate(chips):
         x = x0 + i * (w + gap)
-        base = 16 if h < 60 else 22
-        size = min(base, max(11.0, (w - 24) / (max(len(str(value)), 1) * 0.6)))
+        base = 15 if h < 60 else 21
+        size = min(base, max(10.5, (w - 22) / (max(len(str(value)), 1) * 0.6)))
         out += (
-            f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="10" fill="{PANEL}" stroke="{BORDER}"/>'
-            f'<text x="{x + 12:.1f}" y="{y + 18}" font-family="{FONT}" font-size="{label_size}" letter-spacing="1.0" fill="{SUBTLE}">{xml(label)}</text>'
-            f'<text x="{x + 12:.1f}" y="{y + h - 13}" font-family="{SANS}" font-size="{size:.1f}" font-weight="700" fill="{accent}">{xml(value)}</text>'
+            f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="8" fill="{PANEL}" stroke="{BORDER}"/>'
+            f'<text x="{x + 12:.1f}" y="{y + 17}" font-family="{FONT}" font-size="{label_size}" letter-spacing="0.9" fill="{SUBTLE}">{xml(label)}</text>'
+            f'<text x="{x + 12:.1f}" y="{y + h - 12}" font-family="{SANS}" font-size="{size:.1f}" font-weight="700" fill="{accent}">{xml(value)}</text>'
         )
     return out
 
 
-# ------------------------------------------------------------ Teddy Engine live card
-def render_teddy_live(verdict, chips, now, reliability=None):
+# ------------------------------------------------------------ Teddy Engine compact telemetry card
+def render_teddy_live(verdict, chips, now, reliability=None, *, stale=False):
     accent, mood = verdict["color"], verdict["mood"]
+    if stale:
+        header_label = "TEDDY ENGINE // STALE SNAPSHOT"
+        header_color = AMBER
+    elif chips and any(k == "PATROL" and v != "unverified" for k, v in chips):
+        header_label = "TEDDY ENGINE // TELEMETRY"
+        header_color = accent
+    else:
+        header_label = "TEDDY ENGINE // OFFLINE SNAPSHOT"
+        header_color = MUTED
+
     defs = (
         grid_pattern("tgrid", 28, "#151e30")
-        + f'<radialGradient id="tglow" cx="0.14" cy="0.5" r="0.32">'
-        f'<stop offset="0" stop-color="{accent}" stop-opacity="0.22"/>'
-        f'<stop offset="1" stop-color="{accent}" stop-opacity="0"/></radialGradient>'
-        '<clipPath id="tlclip"><rect width="1000" height="256" rx="16"/></clipPath>'
+        + f'<radialGradient id="tglow" cx="0.11" cy="0.5" r="0.28">'
+        f'<stop offset="0" stop-color="{header_color}" stop-opacity="0.18"/>'
+        f'<stop offset="1" stop-color="{header_color}" stop-opacity="0"/></radialGradient>'
+        '<clipPath id="tlclip"><rect width="1000" height="196" rx="14"/></clipPath>'
     )
-    nodes = ["SOURCES", "VALIDATE", "PATROL", "REGISTRY", "RENDER"]
-    pipe = ""
-    nx = 248
-    for idx, node in enumerate(nodes):
-        nw = 96
-        pipe += (
-            f'<rect x="{nx}" y="128" width="{nw}" height="24" rx="6" fill="{PANEL}" stroke="{BORDER}"/>'
-            f'<text x="{nx + nw / 2:.0f}" y="144" text-anchor="middle" font-family="{FONT}" font-size="10" fill="{MUTED}">{node}</text>'
-        )
-        if idx < len(nodes) - 1:
-            pipe += f'<line x1="{nx + nw + 2}" y1="140" x2="{nx + nw + 16}" y2="140" stroke="{accent}" stroke-width="1.5"/>'
-        nx += nw + 18
 
     rel_note = ""
     if reliability:
         rel_note = (
-            f'<text x="970" y="38" text-anchor="end" font-family="{FONT}" font-size="11" fill="{SUBTLE}">'
+            f'<text x="970" y="34" text-anchor="end" font-family="{FONT}" font-size="11" fill="{SUBTLE}">'
             f'{xml(reliability)}</text>'
         )
 
     inner = (
         f'<g clip-path="url(#tlclip)">'
-        f'<rect width="1000" height="256" fill="{SURFACE}"/>'
-        f'<rect width="1000" height="256" fill="url(#tgrid)"/>'
-        f'<rect width="1000" height="256" fill="url(#tglow)"/>'
-        f'<rect x="0.5" y="0.5" width="999" height="255" rx="16" fill="none" stroke="{BORDER}"/>'
-        f'{teddy(118, 86, 0.72, mood=mood, wave=(mood == "excited"), bow=accent)}'
-        f'<circle cx="254" cy="34" r="4.5" fill="{accent}"/>'
-        f'<text x="268" y="38" font-family="{FONT}" font-size="11.5" letter-spacing="2" fill="{accent}">TEDDY ENGINE // LIVE TELEMETRY</text>'
+        f'<rect width="1000" height="196" fill="{SURFACE}"/>'
+        f'<rect width="1000" height="196" fill="url(#tgrid)"/>'
+        f'<rect width="1000" height="196" fill="url(#tglow)"/>'
+        f'<rect x="0.5" y="0.5" width="999" height="195" rx="14" fill="none" stroke="{BORDER}"/>'
+        f'{teddy(100, 68, 0.56, mood=mood, wave=False, bob=True, bow=header_color)}'
+        f'<circle cx="206" cy="30" r="4" fill="{header_color}"/>'
+        f'<text x="218" y="34" font-family="{FONT}" font-size="11" letter-spacing="1.8" fill="{header_color}">{header_label}</text>'
         f'{rel_note}'
-        f'<text x="248" y="80" font-family="{SANS}" font-size="32" font-weight="800" fill="{INK}">Teddy is <tspan fill="{accent}">{xml(verdict["title"])}</tspan></text>'
-        f'<text x="248" y="108" font-family="{SANS}" font-size="14.5" fill="{MUTED}">{xml(verdict["reason"])}</text>'
-        f"{pipe}"
-        f'{_chip_row(chips, 248, 174, 722, 54, accent)}'
+        f'<text x="200" y="72" font-family="{SANS}" font-size="26" font-weight="800" fill="{INK}">Teddy is <tspan fill="{accent}">{xml(verdict["title"])}</tspan></text>'
+        f'<text x="200" y="98" font-family="{SANS}" font-size="13.5" fill="{MUTED}">{xml(verdict["reason"])}</text>'
+        f'{_chip_row(chips, 200, 120, 770, 52, header_color)}'
         f"</g>"
     )
-    return svg(1000, 256, inner, defs)
+    return svg(1000, 196, inner, defs)
 
 
 # ------------------------------------------------------------ live demos / patrol board
@@ -193,7 +190,7 @@ def render_dashboard(chips, langs, months, now):
     return _card(1000, foot + 20, inner)
 
 
-# ------------------------------------------------------------ project cards (2x2 portfolio grid)
+# ------------------------------------------------------------ internal project cards
 def _wrap(text, width):
     words, lines, cur = text.split(), [], ""
     for w in words:
@@ -206,7 +203,6 @@ def _wrap(text, width):
 
 
 def _mini_diagram(nodes, x0, y, total_w, accent):
-    """Draw a compact 3- or 4-node architecture flow inside a project card."""
     nodes = [n for n in (nodes or []) if n][:4]
     if not nodes:
         return ""
@@ -278,7 +274,7 @@ def render_project_card(p, live, evidence=None):
     )
 
 
-# ------------------------------------------------------------ technical stack visual
+# ------------------------------------------------------------ internal stack visual
 def render_stack(stack):
     out, y = "", 32
     for row, items in stack.items():
