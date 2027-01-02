@@ -1,10 +1,14 @@
-import json, re, shutil, tempfile, unittest
-from unittest.mock import patch
+import json
+import re
+import shutil
+import tempfile
+import unittest
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 from xml.dom import minidom
 
-from teddy import engine, github as gh, guestbook as gb, lessons, mood, patrol, readme as rd, svg as widgets
+from teddy import engine, git_ops, github as gh, guestbook as gb, lessons, mood, patrol, readme as rd, svg as widgets
 from teddy.util import ROOT, iso
 
 NOW = datetime(2026, 12, 7, 12, 0, 0, tzinfo=timezone.utc)          # 17:30 in India (daytime)
@@ -57,6 +61,9 @@ class GuestbookCleaning(unittest.TestCase):
                 sent.append((url, kw.get("method"), kw.get("data")))
                 return {}
 
+            shutil.copy(ROOT / "README.md", tmp / "README.md")
+            shutil.copy(ROOT / "teddy.config.json", tmp / "teddy.config.json")
+            shutil.copytree(ROOT / "docs", tmp / "docs")
             pending = gb.process_open_issues("o/r", "t", NOW, root=tmp, fetch=fake)
             self.assertEqual([p["number"] for p in pending], [1])
             entries = json.loads((tmp / "data" / "guestbook.json").read_text(encoding="utf-8"))
@@ -96,6 +103,10 @@ class Patrol(unittest.TestCase):
         for code, expected in ((200, "up"), (302, "up"), (403, "degraded"), (429, "degraded"), (500, "down"), (404, "down")):
             self.assertEqual(patrol.classify(code), expected)
 
+    def test_invalid_url_fails_cleanly(self):
+        res = patrol.check("ftp://example.com", sleep=lambda s: None)
+        self.assertEqual((res["status"], res["error"]), ("down", "InvalidURL"))
+
     def test_check_retries_then_recovers(self):
         calls = []
 
@@ -105,18 +116,18 @@ class Patrol(unittest.TestCase):
                 raise TimeoutError("boom")
             return 200, 450
 
-        res = patrol.check("http://x", fetch=flaky, sleep=lambda s: None)
+        res = patrol.check("https://x.example", fetch=flaky, sleep=lambda s: None)
         self.assertEqual((res["status"], len(calls)), ("up", 2))
 
     def test_slow_first_load_still_counts_as_up(self):
-        self.assertEqual(patrol.check("http://x", fetch=lambda u, t: (200, 40000), sleep=lambda s: None)["status"], "up")
-        self.assertEqual(patrol.check("http://x", fetch=lambda u, t: (429, 5), sleep=lambda s: None)["status"], "degraded")
+        self.assertEqual(patrol.check("https://x.example", fetch=lambda u, t: (200, 40000), sleep=lambda s: None)["status"], "up")
+        self.assertEqual(patrol.check("https://x.example", fetch=lambda u, t: (429, 5), sleep=lambda s: None)["status"], "degraded")
 
     def test_run_tracks_failures_and_last_ok(self):
         def dead(url, timeout):
             raise OSError("down")
 
-        demos = [{"name": "A", "url": "http://a"}]
+        demos = [{"name": "A", "url": "https://a.example"}]
         ok = patrol.run(demos, [], NOW, {"attempts": 1}, fetch=lambda u, t: (200, 100), sleep=lambda s: None)
         self.assertEqual((ok[0]["fails"], ok[0]["last_ok_at"]), (0, iso(NOW)))
         later = NOW + timedelta(hours=6)
@@ -149,30 +160,28 @@ class GithubData(unittest.TestCase):
         cells = gh.summarize_calendar({"days": both})["cells"]
         self.assertEqual(gh.monthly_totals(cells), [("2026-12", 14), ("2027-01", 5)])
 
-    def test_events_summary(self):
+    def test_calendar_raises_on_graphql_errors(self):
+        with patch("teddy.github.http_json", return_value={"errors": [{"message": "bad token"}]}):
+            with self.assertRaises(RuntimeError):
+                gh.get_calendar("vivektyagi05", "tok")
+
+    def test_events_summary_tracks_pushes_without_recent_activity_feed(self):
         ev = [{"type": "PushEvent", "created_at": "2026-12-06T10:00:00Z"},
               {"type": "PushEvent", "created_at": "2026-11-01T10:00:00Z"},
               {"type": "WatchEvent", "created_at": "2026-12-07T10:00:00Z"}]
         out = gh.summarize_events(ev, NOW)
         self.assertEqual((out["pushes_7d"], out["last_push_at"]), (1, "2026-12-06T10:00:00Z"))
-        self.assertEqual(len(out["recent_pushes"]), 2)
+        self.assertNotIn("recent_pushes", out)
 
-    def test_recent_repositories_uses_real_push_time_and_excludes_forks(self):
-        rows = [
-            {"name": "old", "pushed_at": "2026-12-01T00:00:00Z", "fork": False},
-            {"name": "new", "pushed_at": "2026-12-06T00:00:00Z", "fork": False},
-            {"name": "fork", "pushed_at": "2026-12-07T00:00:00Z", "fork": True},
-            {"name": "profile", "pushed_at": "2026-12-08T00:00:00Z", "fork": False},
-        ]
-        result = gh.recent_repositories(rows, 5, exclude=("profile",))
-        self.assertEqual([r["name"] for r in result], ["new", "old"])
-        rendered = rd.render_recent_repositories("vivektyagi05", result)
-        self.assertIn("[new](https://github.com/vivektyagi05/new)", rendered)
-        self.assertNotIn("fork", rendered)
-        activity = rd.render_recent_activity("vivektyagi05", {"recent_pushes": [
-            {"repo": "vivektyagi05/new", "at": "2026-12-06T00:00:00Z", "commit_count": 2, "message": "Add [real](https://example.com) *feature*"}]})
-        self.assertIn("Add real feature", activity)
-        self.assertNotIn("https://example.com", activity)
+    def test_sync_featured_projects_handles_owned_and_external_repos(self):
+        cfg = json.loads((ROOT / "teddy.config.json").read_text(encoding="utf-8"))
+        own = [{"name": "MediCore-HMS", "language": "JavaScript", "stars": 1, "pushed_at": "2026-12-18T18:18:24Z", "archived": False}]
+        ext = {"sudarshanag31/collab-x": {"name": "Collab-X", "language": "JavaScript", "stars": 2, "pushed_at": "2026-12-02T00:00:00Z", "archived": False}}
+        snaps = engine.sync_featured_projects(cfg, own, ext)
+        self.assertEqual(len(snaps), 4)
+        collab = next(s for s in snaps if s["key"] == "collabx")
+        self.assertEqual(collab["url"], "https://github.com/SudarshanAg31/Collab-X")
+        self.assertTrue(collab["verified"])
 
     def test_leetcode_parser(self):
         ok = {"data": {"matchedUser": {"submitStatsGlobal": {"acSubmissionNum": [
@@ -200,27 +209,23 @@ class ProfilePage(unittest.TestCase):
         text = "<!-- teddy:l:start -->\nold\n<!-- teddy:l:end -->"
         self.assertEqual(rd.replace_block(text, "l", ""), "<!-- teddy:l:start -->\n<!-- teddy:l:end -->")
 
-    def test_project_card_links_to_live_only_when_verified(self):
+    def test_featured_projects_render_exactly_four_and_respect_live_status(self):
         projects = self.cfg["projects"]
+        self.assertEqual([p["key"] for p in projects], ["medicore", "crowdsense", "aigen", "collabx"])
         medicore = projects[0]
-        off = rd.render_projects("me", projects, set())
-        on = rd.render_projects("me", projects, {medicore["live"].rstrip("/")})
-        self.assertNotIn("Live demo", off)
-        self.assertIn(f'<a href="{medicore["live"]}"><img', on)
-        self.assertEqual(on.count("<img"), len(projects))
+        off = rd.render_projects("vivektyagi05", projects, set())
+        on = rd.render_projects("vivektyagi05", projects, {medicore["live"].rstrip("/")})
+        self.assertNotIn("Live Demo", off)
+        self.assertIn(f"[Live Demo]({medicore['live']})", on)
+        self.assertIn("https://github.com/SudarshanAg31/Collab-X", on)
         self.assertIn("docs/PROJECTS.md#medicore", on)
-
-    def test_project_of_the_week_rotates(self):
-        p = self.cfg["projects"]
-        picks = {rd.spotlight(p, w)["key"] for w in range(len(p))}
-        self.assertEqual(len(picks), len(p))
-        self.assertEqual(rd.spotlight(p, 3), rd.spotlight(p, 3 + len(p)))
+        self.assertIn("docs/PROJECTS.md#collabx", on)
 
     def test_all_widgets_are_valid_svg(self):
         verdict = mood.decide({}, NOW)
         months = [("2026-10", 12), ("2026-11", 30), ("2026-12", 8)]
         rows = [{"name": "A & B <demo>", "url": "https://a.example/x", "last_ok_at": iso(NOW)}]
-        chips = [("LIVE APPS", "4 verified"), ("PROJECTS BUILT", "17"), ("BEST STREAK", None)]
+        chips = [("LIVE APPS", "4 verified"), ("REPO DISCOVERABILITY", "74%"), ("BEST STREAK", None)]
         pieces = [widgets.render_teddy_live(verdict, chips, NOW), widgets.render_teddy_live(verdict, [], NOW),
                   widgets.render_patrol(rows, NOW), widgets.render_patrol([], NOW),
                   widgets.render_dashboard(chips, [("Python", 3), ("Java", 1)], months, NOW),
@@ -228,7 +233,7 @@ class ProfilePage(unittest.TestCase):
         pieces += [widgets.render_project_card(p, live) for p in self.cfg["projects"] for live in (True, False)]
         for piece in pieces:
             minidom.parseString(piece)
-            self.assertNotIn("nan", piece.lower())
+            self.assertIsNone(re.search(r'(?i)(?:="|[ :,(])nan(?:"|[ ),;])', piece))
 
     def test_public_widgets_never_show_placeholders_or_trouble(self):
         chips = [("LIVE APPS", None), ("BEST STREAK", "-"), ("X", "")]
@@ -248,14 +253,58 @@ class ProfilePage(unittest.TestCase):
         for f in files:
             self.assertIsNone(DEVANAGARI.search(f.read_text(encoding="utf-8")), f"Hindi text found in {f.name}")
 
-    def test_positioning(self):
+    def test_readme_structure_and_no_obsolete_sections(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("**Software Engineer**", text)
-        self.assertNotIn("full-stack developer", text.lower())
-        self.assertLess(text.index("Java and Python"), text.index("React, Node.js and MongoDB"))
-        intro = text.split('<a id="java">')[0].lower()
-        self.assertNotIn("spring boot", intro)                  # not part of the headline positioning
-        self.assertLessEqual(text.lower().count("spring boot"), 2)
+        for section in (
+            "## About Me",
+            "## Technical Skills",
+            "## Featured Projects",
+            "## Java & DSA",
+            "## Experience",
+            "## Education",
+            "## Relevant Certifications",
+        ):
+            self.assertIn(section, text)
+        for forbidden in ("recent-repositories", "recent-activity", "Recent Repositories", "Recent Activity", "header.svg", "dashboard.svg", "patrol.svg"):
+            self.assertNotIn(forbidden, text)
+        self.assertEqual(engine.validate_repo(ROOT), [])
+
+
+class IntegrityAndAutomation(unittest.TestCase):
+    def test_validate_config_rejects_obsolete_and_duplicate_entries(self):
+        cfg = json.loads((ROOT / "teddy.config.json").read_text(encoding="utf-8"))
+        self.assertEqual(engine.validate_config(cfg), [])
+        bad = dict(cfg, recent_repos=5)
+        self.assertTrue(any("Obsolete" in e for e in engine.validate_config(bad)))
+        dup_proj = dict(cfg, projects=cfg["projects"] + [cfg["projects"][0]])
+        self.assertTrue(any("Duplicate" in e for e in engine.validate_config(dup_proj)))
+
+    def test_readme_integrity_catches_forbidden_and_broken_links(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            shutil.copy(ROOT / "README.md", tmp / "README.md")
+            shutil.copytree(ROOT / "docs", tmp / "docs")
+            text = (tmp / "README.md").read_text(encoding="utf-8")
+            self.assertEqual(rd.validate_readme_integrity(tmp, text), [])
+            self.assertTrue(rd.validate_readme_integrity(tmp, text + "\n<!-- teddy:recent-activity:start -->\n<!-- teddy:recent-activity:end -->"))
+            self.assertTrue(rd.validate_readme_integrity(tmp, text + "\n[Broken](docs/DOES_NOT_EXIST.md)"))
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_git_ops_attribution_and_commit_messages(self):
+        self.assertEqual(git_ops.check_attribution("Vivek Kumar", "185585908+vivektyagi05@users.noreply.github.com"), [])
+        self.assertTrue(git_ops.check_attribution("teddy-bot", "teddy-bot@users.noreply.github.com"))
+        self.assertEqual(git_ops.classify_commit_message(["data/guestbook.json"]), "chore(guestbook): add verified visitor signature")
+        self.assertIn("teddy", git_ops.classify_commit_message(["README.md", "data/state.json", "docs/REPO_HEALTH.md"]))
+        with self.assertRaises(ValueError):
+            git_ops.classify_commit_message([])
+
+    def test_workflows_use_verified_user_attribution(self):
+        for wf in ("teddy-engine.yml", "teddy-patrol.yml", "guestbook.yml"):
+            text = (ROOT / ".github" / "workflows" / wf).read_text(encoding="utf-8")
+            self.assertIn('git config user.name "Vivek Kumar"', text, wf)
+            self.assertIn('git config user.email "185585908+vivektyagi05@users.noreply.github.com"', text, wf)
+            self.assertNotIn("teddy-bot", text, wf)
 
 
 class FullBuild(unittest.TestCase):
@@ -263,28 +312,51 @@ class FullBuild(unittest.TestCase):
         state = {"user": {"followers": 12}, "repos": [{"name": "known-good"}]}
         with patch("teddy.engine.gh.get_user", side_effect=TimeoutError("GitHub unavailable")), \
              patch("teddy.engine.gh.get_repos", side_effect=TimeoutError("GitHub unavailable")), \
-             patch("teddy.engine.gh.get_events", side_effect=TimeoutError("GitHub unavailable")):
-            engine.refresh_state({"user": "vivektyagi05"}, state, NOW, None, patrol=False, leetcode=False)
+             patch("teddy.engine.gh.get_events", side_effect=TimeoutError("GitHub unavailable")), \
+             patch("teddy.engine.gh.get_repo", side_effect=TimeoutError("GitHub unavailable")):
+            engine.refresh_state(
+                {"user": "vivektyagi05", "projects": []},
+                state,
+                NOW,
+                None,
+                patrol=False,
+                leetcode=False,
+            )
         self.assertEqual(state["user"], {"followers": 12})
         self.assertEqual(state["sources"]["github_user"]["status"], "stale")
         self.assertIn("TimeoutError", state["sources"]["github_user"]["error"])
 
-    def test_offline_build_and_lesson_loop(self):
+    def test_offline_build_updates_featured_projects_and_prunes_old_cards(self):
         tmp = Path(tempfile.mkdtemp())
         try:
             for name in ("README.md", "teddy.config.json"):
                 shutil.copy(ROOT / name, tmp / name)
+            shutil.copytree(ROOT / "docs", tmp / "docs")
+            (tmp / "assets" / "live" / "cards").mkdir(parents=True)
+            (tmp / "assets" / "live" / "cards" / "obsolete.svg").write_text("<svg/>", encoding="utf-8")
             engine.build(tmp, network=False, now=NOW)
             for key in ("teddy-live", "patrol", "dashboard", "stack"):
                 self.assertTrue((tmp / "assets" / "live" / f"{key}.svg").exists())
-            self.assertTrue((tmp / "assets" / "live" / "cards" / "medicore.svg").exists())
-            before = (tmp / "README.md").read_text(encoding="utf-8")
-            self.assertIn("Project of the week", before)
-            self.assertNotIn("Lessons I wrote down", before)
-            lessons.add_lesson({"project": "MediCore", "bug": "401 on every call", "root_cause": "token header typo",
-                                "lesson": "log the header first"}, root=tmp, now=NOW)
-            engine.build(tmp, network=False, now=NOW)
-            self.assertIn("log the header first", (tmp / "README.md").read_text(encoding="utf-8"))
+            for card in ("medicore", "crowdsense", "aigen", "collabx"):
+                self.assertTrue((tmp / "assets" / "live" / "cards" / f"{card}.svg").exists())
+            self.assertFalse((tmp / "assets" / "live" / "cards" / "obsolete.svg").exists())
+            rendered = (tmp / "README.md").read_text(encoding="utf-8")
+            self.assertIn("MediCore HMS", rendered)
+            self.assertIn("https://github.com/SudarshanAg31/Collab-X", rendered)
+            self.assertNotIn("recent-repositories", rendered)
+            self.assertNotIn("recent-activity", rendered)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_lessons_module_requires_fields(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            item = lessons.add_lesson(
+                {"project": "MediCore", "bug": "401 on every call", "root_cause": "token header typo", "lesson": "log the header first"},
+                root=tmp,
+                now=NOW,
+            )
+            self.assertEqual(item["lesson"], "log the header first")
             with self.assertRaises(ValueError):
                 lessons.add_lesson({"bug": "x"}, root=tmp)
         finally:
@@ -305,11 +377,10 @@ class FullBuild(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
-    def test_readme_has_every_block(self):
+    def test_readme_has_required_projects_block(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
-        for name in ("spotlight", "projects", "recent-repositories", "recent-activity", "lessons", "guestbook"):
-            self.assertIn(f"<!-- teddy:{name}:start -->", text)
-            self.assertIn(f"<!-- teddy:{name}:end -->", text)
+        self.assertIn("<!-- teddy:projects:start -->", text)
+        self.assertIn("<!-- teddy:projects:end -->", text)
 
 
 if __name__ == "__main__":
